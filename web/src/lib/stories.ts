@@ -41,6 +41,12 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'la-rondallita-mi-burrito-sabanero-acordes-ocultos': 'la-rondallita-mi-burrito-sabanero-acordes-ocultos',
+  'la-rondallita-mi-burrito-sabanero-acordes-ocultos-tiktok': 'la-rondallita-mi-burrito-sabanero-acordes-ocultos',
+  'la-rondallita-mi-burrito-sabanero': 'la-rondallita-mi-burrito-sabanero-acordes-ocultos',
+  'mi-burrito-sabanero': 'la-rondallita-mi-burrito-sabanero-acordes-ocultos',
+  'el-nino-de-8-anos-cuya-voz-suena-cada-navidad-en-millones-de-hogares-pero-que-nunca-recibio-un-centavo': 'la-rondallita-mi-burrito-sabanero-acordes-ocultos',
+  'elninode8anoscuyavozsuenacadanavidadenmillonesdehogaresperoquenuncarecibiouncentavo': 'la-rondallita-mi-burrito-sabanero-acordes-ocultos',
   'frank-sinatra-my-way-catedrales-de-leyenda': 'frank-sinatra-my-way-catedrales-de-leyenda',
   'frank-sinatra-my-way-catedrales-de-leyenda-tiktok': 'frank-sinatra-my-way-catedrales-de-leyenda',
   'frank-sinatra-my-way': 'frank-sinatra-my-way-catedrales-de-leyenda',
