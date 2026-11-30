@@ -41,6 +41,13 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos': 'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos',
+  'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos-tiktok': 'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos',
+  'harry-simeone-chorale-the-little-drummer-boy': 'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos',
+  'the-little-drummer-boy': 'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos',
+  'el-nino-del-tambor': 'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos',
+  'todos-creen-que-el-nino-del-tambor-es-un-villancico-medieval-pero-lo-escribio-en-1941-una-profesora-bajo-un-nombre-falso': 'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos',
+  'todoscreenqueelninodeltamboresunvillancicomedievalperoloescribioen1941unaprofesorabajounnombrefalso': 'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos',
   'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos': 'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos',
   'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos-tiktok': 'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos',
   'jose-luis-perales-cancion-para-la-navidad': 'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos',
