@@ -41,6 +41,12 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'jose-feliciano-feliz-navidad-acordes-ocultos': 'jose-feliciano-feliz-navidad-acordes-ocultos',
+  'jose-feliciano-feliz-navidad-acordes-ocultos-tiktok': 'jose-feliciano-feliz-navidad-acordes-ocultos',
+  'jose-feliciano-feliz-navidad': 'jose-feliciano-feliz-navidad-acordes-ocultos',
+  'feliz-navidad': 'jose-feliciano-feliz-navidad-acordes-ocultos',
+  'la-cancion-navidena-escrita-en-diez-minutos-por-un-joven-ciego-que-extranaba-su-isla-en-pleno-verano': 'jose-feliciano-feliz-navidad-acordes-ocultos',
+  'lacancionnavidenaescritaendiezminutosporunjovenciegoqueextranabasuislaenplenoverano': 'jose-feliciano-feliz-navidad-acordes-ocultos',
   'bing-crosby-white-christmas-acordes-ocultos': 'bing-crosby-white-christmas-acordes-ocultos',
   'bing-crosby-white-christmas-acordes-ocultos-tiktok': 'bing-crosby-white-christmas-acordes-ocultos',
   'bing-crosby-white-christmas': 'bing-crosby-white-christmas-acordes-ocultos',
