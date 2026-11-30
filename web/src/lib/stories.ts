@@ -41,6 +41,12 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos': 'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos',
+  'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos-tiktok': 'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos',
+  'jose-luis-perales-cancion-para-la-navidad': 'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos',
+  'cancion-para-la-navidad': 'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos',
+  'el-villancico-que-no-le-canta-a-los-regalos-sino-a-quienes-pasan-la-nochebuena-solos-en-el-mar-en-un-hospital-o-en-la-guerra': 'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos',
+  'elvillancicoquenolecantaalosregalossinoaquienespasanlanochebuenasolosenelmarenunhospitaloenlaguerra': 'jose-luis-perales-cancion-para-la-navidad-acordes-ocultos',
   'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos': 'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos',
   'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos-tiktok': 'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos',
   'judy-garland-have-yourself-a-merry-little-christmas': 'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos',
