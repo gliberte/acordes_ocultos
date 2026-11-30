@@ -41,6 +41,12 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos': 'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos',
+  'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos-tiktok': 'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos',
+  'judy-garland-have-yourself-a-merry-little-christmas': 'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos',
+  'have-yourself-a-merry-little-christmas': 'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos',
+  'la-letra-original-de-este-clasico-navideno-era-tan-desgarradora-que-judy-garland-se-nego-a-cantarla': 'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos',
+  'laletraoriginaldeesteclasiconavidenoeratandesgarradoraquejudygarlandsenegoacantarla': 'judy-garland-have-yourself-a-merry-little-christmas-acordes-ocultos',
   'jose-feliciano-feliz-navidad-acordes-ocultos': 'jose-feliciano-feliz-navidad-acordes-ocultos',
   'jose-feliciano-feliz-navidad-acordes-ocultos-tiktok': 'jose-feliciano-feliz-navidad-acordes-ocultos',
   'jose-feliciano-feliz-navidad': 'jose-feliciano-feliz-navidad-acordes-ocultos',
