@@ -41,6 +41,12 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'bing-crosby-white-christmas-acordes-ocultos': 'bing-crosby-white-christmas-acordes-ocultos',
+  'bing-crosby-white-christmas-acordes-ocultos-tiktok': 'bing-crosby-white-christmas-acordes-ocultos',
+  'bing-crosby-white-christmas': 'bing-crosby-white-christmas-acordes-ocultos',
+  'white-christmas': 'bing-crosby-white-christmas-acordes-ocultos',
+  'el-villancico-mas-vendido-de-la-historia-nacio-del-duelo-secreto-de-un-padre-cuyo-bebe-murio-el-dia-de-navidad': 'bing-crosby-white-christmas-acordes-ocultos',
+  'elvillancicomasvendidodelahistorianaciodelduelosecretodeunpadrecuyobebemurioeldiadenavidad': 'bing-crosby-white-christmas-acordes-ocultos',
   'la-rondallita-mi-burrito-sabanero-acordes-ocultos': 'la-rondallita-mi-burrito-sabanero-acordes-ocultos',
   'la-rondallita-mi-burrito-sabanero-acordes-ocultos-tiktok': 'la-rondallita-mi-burrito-sabanero-acordes-ocultos',
   'la-rondallita-mi-burrito-sabanero': 'la-rondallita-mi-burrito-sabanero-acordes-ocultos',
