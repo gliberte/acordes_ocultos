@@ -41,6 +41,13 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'silent-night-noche-de-paz-tregua-1914-acordes-ocultos': 'silent-night-noche-de-paz-tregua-1914-acordes-ocultos',
+  'silent-night-noche-de-paz-tregua-1914-acordes-ocultos-tiktok': 'silent-night-noche-de-paz-tregua-1914-acordes-ocultos',
+  'silent-night-noche-de-paz-tregua-1914': 'silent-night-noche-de-paz-tregua-1914-acordes-ocultos',
+  'silent-night': 'silent-night-noche-de-paz-tregua-1914-acordes-ocultos',
+  'noche-de-paz': 'silent-night-noche-de-paz-tregua-1914-acordes-ocultos',
+  'la-noche-en-que-noche-de-paz-detuvo-la-primera-guerra-mundial': 'silent-night-noche-de-paz-tregua-1914-acordes-ocultos',
+  'lanocheenquenochedepazdetuvolaprimeraguerramundial': 'silent-night-noche-de-paz-tregua-1914-acordes-ocultos',
   'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos': 'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos',
   'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos-tiktok': 'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos',
   'luis-aguile-ven-a-mi-casa-esta-navidad': 'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos',
