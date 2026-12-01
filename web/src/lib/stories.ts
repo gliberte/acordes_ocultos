@@ -41,6 +41,13 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'dulce-dejame-volver-contigo-catedrales-de-leyenda': 'dulce-dejame-volver-contigo-catedrales-de-leyenda',
+  'dulce-dejame-volver-contigo-catedrales-de-leyenda-tiktok': 'dulce-dejame-volver-contigo-catedrales-de-leyenda',
+  'dulce-dejame-volver-contigo': 'dulce-dejame-volver-contigo-catedrales-de-leyenda',
+  'dulce': 'dulce-dejame-volver-contigo-catedrales-de-leyenda',
+  'dejame-volver-contigo': 'dulce-dejame-volver-contigo-catedrales-de-leyenda',
+  'la-voz-que-jose-jose-descubrio-en-monterrey-y-que-partio-en-plena-navidad': 'dulce-dejame-volver-contigo-catedrales-de-leyenda',
+  'lavozquejosejosedescubrioenmonterreyyquepartioenplenanavidad': 'dulce-dejame-volver-contigo-catedrales-de-leyenda',
   'silent-night-noche-de-paz-tregua-1914-acordes-ocultos': 'silent-night-noche-de-paz-tregua-1914-acordes-ocultos',
   'silent-night-noche-de-paz-tregua-1914-acordes-ocultos-tiktok': 'silent-night-noche-de-paz-tregua-1914-acordes-ocultos',
   'silent-night-noche-de-paz-tregua-1914': 'silent-night-noche-de-paz-tregua-1914-acordes-ocultos',
