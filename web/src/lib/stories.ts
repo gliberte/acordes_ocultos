@@ -41,6 +41,12 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos': 'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos',
+  'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos-tiktok': 'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos',
+  'luis-aguile-ven-a-mi-casa-esta-navidad': 'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos',
+  'ven-a-mi-casa-esta-navidad': 'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos',
+  'el-himno-navideno-que-no-nombra-ni-la-nieve-ni-a-santa-solo-la-soledad-del-inmigrante': 'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos',
+  'elhimnonavidenoquenonombranilanieveniasantasololasoledaddelinmigrante': 'luis-aguile-ven-a-mi-casa-esta-navidad-acordes-ocultos',
   'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos': 'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos',
   'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos-tiktok': 'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos',
   'harry-simeone-chorale-the-little-drummer-boy': 'harry-simeone-chorale-the-little-drummer-boy-acordes-ocultos',
