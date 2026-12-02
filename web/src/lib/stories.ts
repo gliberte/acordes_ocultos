@@ -41,6 +41,13 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'tony-camargo-el-ano-viejo-acordes-ocultos': 'tony-camargo-el-ano-viejo-acordes-ocultos',
+  'tony-camargo-el-ano-viejo-acordes-ocultos-tiktok': 'tony-camargo-el-ano-viejo-acordes-ocultos',
+  'tony-camargo-el-ano-viejo': 'tony-camargo-el-ano-viejo-acordes-ocultos',
+  'el-ano-viejo': 'tony-camargo-el-ano-viejo-acordes-ocultos',
+  'crescencio-salcedo': 'tony-camargo-el-ano-viejo-acordes-ocultos',
+  'el-compositor-descalzo-que-creo-el-ano-viejo-y-murio-sin-recibir-regalias': 'tony-camargo-el-ano-viejo-acordes-ocultos',
+  'elcompositordescalzoquecreoelanoviejoymuriosinrecibirregalias': 'tony-camargo-el-ano-viejo-acordes-ocultos',
   'dulce-dejame-volver-contigo-catedrales-de-leyenda': 'dulce-dejame-volver-contigo-catedrales-de-leyenda',
   'dulce-dejame-volver-contigo-catedrales-de-leyenda-tiktok': 'dulce-dejame-volver-contigo-catedrales-de-leyenda',
   'dulce-dejame-volver-contigo': 'dulce-dejame-volver-contigo-catedrales-de-leyenda',
