@@ -1,7 +1,7 @@
 ---
 import GlobalSearch from './GlobalSearch.astro';
 import BookLaunchBar from './BookLaunchBar.astro';
-import { getAllStories, getAllEnglishStories, isPublishedEnglishStory } from '../lib/stories';
+import { getAllStories, getAllEnglishStories, hasValidInstagramUrl, isPublishedEnglishStory } from '../lib/stories';
 import type { StoryItem } from '../lib/types';
 import { useTranslations, getLocale } from '../i18n/ui';
 
@@ -24,11 +24,16 @@ const stories = propStories || (isEn ? await getAllEnglishStories() : await getA
 
 // Determine destination URLs for language switcher
 const hasEnStory = Boolean(currentStory && isPublishedEnglishStory(currentStory));
+const hasEsStory = Boolean(currentStory && !currentStory.isHidden && hasValidInstagramUrl(currentStory.instagramUrl));
+
+const sharedCats = new Set(['acordes-ocultos', 'destellos-de-gloria', 'forjados-en-el-barro']);
+const activeCat = Astro.url.searchParams.get('cat');
+const catQuery = activeCat && sharedCats.has(activeCat) ? `?cat=${encodeURIComponent(activeCat)}` : '';
 
 let esUrl = '/';
 let enUrl = '/en';
-let esTitle = isEn ? 'Switch to Spanish Edition' : 'Sitio oficial en Español';
-let enTitle = isEn ? 'English Archive (Secret Chords)' : 'View in English (Secret Chords)';
+let esTitle = isEn ? 'Cambiar a Español (Acordes Ocultos)' : 'Sitio oficial en Español';
+let enTitle = isEn ? 'English Archive (Secret Chords)' : 'Switch to English (Secret Chords)';
 
 if (isAdminRoute && cleanPath !== '/admin/login') {
   esUrl = '/admin';
@@ -36,42 +41,52 @@ if (isAdminRoute && cleanPath !== '/admin/login') {
   esTitle = 'Panel Administrativo en Español (@acordesocultos72)';
   enTitle = 'Panel Administrativo en Inglés (@secretchords72)';
 } else if (currentStory) {
-  esUrl = `/historias/${currentStory.slug}`;
+  if (hasEsStory) {
+    esUrl = `/historias/${currentStory.slug}`;
+    esTitle = isEn
+      ? 'Cambiar a la versión en Español de esta crónica'
+      : 'Viendo versión original en Español';
+  } else {
+    esUrl = '/#historias';
+    esTitle = 'Explorar archivo en Español (Acordes Ocultos)';
+  }
   if (hasEnStory) {
     enUrl = `/en/stories/${currentStory.slugEn || currentStory.slug}`;
     enTitle = isEn
       ? 'Currently viewing English chronicle'
       : `Read in English: "${currentStory.titleEn || currentStory.title}"`;
-    esTitle = isEn
-      ? 'Switch to Spanish edition of this chronicle'
-      : 'Viendo versión original en Español';
   } else {
     // Graceful fallback: do NOT 404! Guide to English archive
     enUrl = '/en#stories';
     enTitle = isEn
       ? 'Explore English Archive (Secret Chords)'
       : 'Esta crónica aún no está disponible en inglés. Explorar archivo en inglés (Secret Chords)';
-    esTitle = isEn ? 'Switch to Spanish edition' : 'Crónica disponible en Español';
   }
 } else if (isEn) {
   // English routes (e.g. /en, /en/privacy, /en/terms, /en/cookies)
-  enUrl = pathname;
-  esUrl = pathname === '/en/privacy' ? '/privacidad'
-    : pathname === '/en/terms' ? '/aviso-legal'
-    : pathname === '/en/cookies' ? '/cookies'
-    : '/';
-  esTitle = 'Switch to Spanish Edition';
+  enUrl = cleanPath === '/en' ? `/en${catQuery}` : cleanPath;
+  esUrl = cleanPath === '/en/privacy' ? '/privacidad'
+    : cleanPath === '/en/terms' ? '/aviso-legal'
+    : cleanPath === '/en/cookies' ? '/cookies'
+    : `/${catQuery}`;
+  esTitle = 'Cambiar a Español (Acordes Ocultos)';
   enTitle = 'English Archive (Secret Chords)';
 } else {
   // Spanish routes (e.g. /, /libro, /privacidad, /cookies, /aviso-legal)
-  esUrl = pathname === '/404' ? '/' : pathname;
-  enUrl = pathname === '/privacidad' ? '/en/privacy'
-    : pathname === '/aviso-legal' ? '/en/terms'
-    : pathname === '/cookies' ? '/en/cookies'
-    : '/en';
-  esTitle = pathname === '/404' ? 'Volver al Inicio (Acordes Ocultos)' : 'Sitio oficial en Español';
-  enTitle = 'View in English (Secret Chords)';
+  esUrl = cleanPath === '/404' ? '/' : (cleanPath === '/' ? `/${catQuery}` : cleanPath);
+  enUrl = cleanPath === '/privacidad' ? '/en/privacy'
+    : cleanPath === '/aviso-legal' ? '/en/terms'
+    : cleanPath === '/cookies' ? '/en/cookies'
+    : `/en${catQuery}`;
+  esTitle = cleanPath === '/404' ? 'Volver al Inicio (Acordes Ocultos)' : 'Sitio oficial en Español';
+  enTitle = 'Switch to English (Secret Chords)';
 }
+
+const toggleUrl = isEn ? esUrl : enUrl;
+const toggleTitle = isEn ? esTitle : enTitle;
+const toggleAriaLabel = isEn
+  ? 'Switch to Spanish Edition (Acordes Ocultos)'
+  : 'Cambiar a versión en Inglés (Secret Chords)';
 ---
 
 <header class="sticky top-0 z-50 backdrop-blur-md bg-[#0a0908]/90 border-b border-[#262420]">
@@ -124,29 +139,26 @@ if (isAdminRoute && cleanPath !== '/admin/login') {
         </a>
       </nav>
 
-      <!-- Language Switcher Pill (ES | EN) -->
-      <div 
-        class="inline-flex items-center p-0.5 rounded-full bg-[#181613] border border-amber-500/35 text-xs font-sans font-bold shadow-inner shrink-0 touch-manipulation select-none" 
-        role="group" 
-        aria-label={t('nav', 'language')}
+      <!-- Language Switcher Toggle (ES | EN) -->
+      <a
+        href={toggleUrl}
+        class="inline-flex items-center p-0.5 rounded-full bg-[#181613] border border-amber-500/35 hover:border-amber-400/70 text-xs font-sans font-bold shadow-inner shrink-0 touch-manipulation select-none cursor-pointer transition-all active:scale-95 group"
+        title={toggleTitle}
+        aria-label={toggleAriaLabel}
       >
-        <a 
-          href={esUrl} 
-          class={`px-2.5 sm:px-3 py-1.5 rounded-full transition-all text-[11px] sm:text-xs font-bold inline-flex items-center justify-center min-w-[32px] sm:min-w-[36px] ${!isEn ? 'bg-amber-500 text-black shadow-sm font-black cursor-default' : 'text-neutral-400 hover:text-amber-300 active:scale-95 cursor-pointer'}`}
-          title={esTitle}
+        <span
+          class={`px-2.5 sm:px-3 py-1.5 rounded-full transition-all text-[11px] sm:text-xs font-bold inline-flex items-center justify-center min-w-[32px] sm:min-w-[36px] ${!isEn ? 'bg-amber-500 text-black shadow-sm font-black' : 'text-neutral-400 group-hover:text-amber-300'}`}
           aria-current={!isEn ? 'page' : undefined}
         >
           ES
-        </a>
-        <a 
-          href={enUrl} 
-          class={`px-2.5 sm:px-3 py-1.5 rounded-full transition-all text-[11px] sm:text-xs font-bold inline-flex items-center justify-center min-w-[32px] sm:min-w-[36px] ${isEn ? 'bg-amber-500 text-black shadow-sm font-black cursor-default' : 'text-neutral-400 hover:text-amber-300 active:scale-95 cursor-pointer'}`}
-          title={enTitle}
+        </span>
+        <span
+          class={`px-2.5 sm:px-3 py-1.5 rounded-full transition-all text-[11px] sm:text-xs font-bold inline-flex items-center justify-center min-w-[32px] sm:min-w-[36px] ${isEn ? 'bg-amber-500 text-black shadow-sm font-black' : 'text-neutral-400 group-hover:text-amber-300'}`}
           aria-current={isEn ? 'page' : undefined}
         >
           EN
-        </a>
-      </div>
+        </span>
+      </a>
 
       <!-- Global Search Component -->
       <GlobalSearch stories={stories} lang={locale} />
@@ -185,30 +197,31 @@ if (isAdminRoute && cleanPath !== '/admin/login') {
   >
     <div class="max-w-md mx-auto space-y-2.5">
       <!-- Dedicated Mobile Language Switcher Row -->
-      <div class="p-3 rounded-xl bg-[#151310] border border-amber-500/30 flex items-center justify-between shadow-sm">
+      <a
+        href={toggleUrl}
+        title={toggleTitle}
+        aria-label={toggleAriaLabel}
+        class="p-3 rounded-xl bg-[#151310] hover:bg-[#1f1b16] border border-amber-500/30 hover:border-amber-400/60 flex items-center justify-between shadow-sm transition-all cursor-pointer active:scale-[0.99] group"
+      >
         <span class="flex items-center gap-2 text-xs font-semibold text-neutral-300 font-sans">
           <span class="text-base">🌐</span>
           <span>{isEn ? 'Language' : 'Idioma'}</span>
         </span>
-        <div class="inline-flex items-center p-0.5 rounded-full bg-[#0d0c0a] border border-[#2b2721] text-xs font-sans font-bold shadow-inner">
-          <a
-            href={esUrl}
-            class={`px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 text-xs font-bold ${!isEn ? 'bg-amber-500 text-black shadow-sm font-black cursor-default' : 'text-neutral-400 hover:text-amber-300 active:scale-95'}`}
-            title={esTitle}
+        <span class="inline-flex items-center p-0.5 rounded-full bg-[#0d0c0a] border border-[#2b2721] text-xs font-sans font-bold shadow-inner">
+          <span
+            class={`px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 text-xs font-bold ${!isEn ? 'bg-amber-500 text-black shadow-sm font-black' : 'text-neutral-400 group-hover:text-amber-300'}`}
           >
             <span>🇪🇸</span>
             <span>{isEn ? 'Spanish' : 'Español'}</span>
-          </a>
-          <a
-            href={enUrl}
-            class={`px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 text-xs font-bold ${isEn ? 'bg-amber-500 text-black shadow-sm font-black cursor-default' : 'text-neutral-400 hover:text-amber-300 active:scale-95'}`}
-            title={enTitle}
+          </span>
+          <span
+            class={`px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 text-xs font-bold ${isEn ? 'bg-amber-500 text-black shadow-sm font-black' : 'text-neutral-400 group-hover:text-amber-300'}`}
           >
             <span>🇺🇸</span>
             <span>English</span>
-          </a>
-        </div>
-      </div>
+          </span>
+        </span>
+      </a>
 
       <a
         href={isEn ? '/en#stories' : '/#historias'}
