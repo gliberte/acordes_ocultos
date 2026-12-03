@@ -41,6 +41,14 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'kurt-cobain-something-in-the-way-acordes-ocultos': 'kurt-cobain-something-in-the-way-acordes-ocultos',
+  'kurt-cobain-something-in-the-way-secret-chords': 'kurt-cobain-something-in-the-way-acordes-ocultos',
+  'kurt-cobain-y-el-susurro-de-something-in-the-way': 'kurt-cobain-something-in-the-way-acordes-ocultos',
+  'kurtcobainyelsusurrodesomethingintheway': 'kurt-cobain-something-in-the-way-acordes-ocultos',
+  'bill-withers-lean-on-me-acordes-ocultos': 'bill-withers-lean-on-me-acordes-ocultos',
+  'bill-withers-lean-on-me-secret-chords': 'bill-withers-lean-on-me-acordes-ocultos',
+  'bill-withers-lean': 'bill-withers-lean-on-me-acordes-ocultos',
+  'leanonme': 'bill-withers-lean-on-me-acordes-ocultos',
   'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos': 'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos',
   'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos-tiktok': 'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos',
   'hector-lavoe-willie-colon-aires-de-navidad': 'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos',
