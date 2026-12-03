@@ -41,6 +41,13 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos': 'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos',
+  'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos-tiktok': 'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos',
+  'nestor-zavarce-faltan-cinco-pa-las-doce': 'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos',
+  'faltan-cinco-pa-las-doce': 'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos',
+  'oswaldo-oropeza': 'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos',
+  'la-cancion-de-relleno-de-1963-que-detiene-el-tiempo-cada-31-de-diciembre': 'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos',
+  'lacancionderellenode1963quedetieneeltiempocada31dediciembre': 'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos',
   'tony-camargo-el-ano-viejo-acordes-ocultos': 'tony-camargo-el-ano-viejo-acordes-ocultos',
   'tony-camargo-el-ano-viejo-acordes-ocultos-tiktok': 'tony-camargo-el-ano-viejo-acordes-ocultos',
   'tony-camargo-el-ano-viejo': 'tony-camargo-el-ano-viejo-acordes-ocultos',
