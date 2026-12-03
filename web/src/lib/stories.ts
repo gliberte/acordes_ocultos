@@ -41,6 +41,13 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda': 'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda',
+  'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda-tiktok': 'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda',
+  'camilo-sesto-vivir-asi-es-morir-de-amor': 'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda',
+  'camilo-sesto': 'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda',
+  'vivir-asi-es-morir-de-amor': 'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda',
+  'aposto-su-fortuna-contra-la-censura-y-dejo-la-cima-por-su-hijo-la-historia-real-de-camilo-sesto': 'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda',
+  'apostosufortunacontralacensuraydejolacimaporsuhijolahistoriarealdecamilosesto': 'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda',
   'kurt-cobain-something-in-the-way-acordes-ocultos': 'kurt-cobain-something-in-the-way-acordes-ocultos',
   'kurt-cobain-something-in-the-way-secret-chords': 'kurt-cobain-something-in-the-way-acordes-ocultos',
   'kurt-cobain-y-el-susurro-de-something-in-the-way': 'kurt-cobain-something-in-the-way-acordes-ocultos',
