@@ -41,6 +41,13 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos': 'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos',
+  'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos-tiktok': 'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos',
+  'hector-lavoe-willie-colon-aires-de-navidad': 'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos',
+  'aires-de-navidad': 'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos',
+  'asalto-navideno': 'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos',
+  'el-disco-grabado-a-contrarreloj-en-1970-que-llevo-la-parranda-de-puerto-rico-al-invierno-del-bronx': 'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos',
+  'eldiscograbadoacontrarrelojen1970quellevolaparrandadepuertoricoalinviernodelbronx': 'hector-lavoe-willie-colon-aires-de-navidad-acordes-ocultos',
   'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos': 'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos',
   'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos-tiktok': 'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos',
   'nestor-zavarce-faltan-cinco-pa-las-doce': 'nestor-zavarce-faltan-cinco-pa-las-doce-acordes-ocultos',
