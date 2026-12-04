@@ -41,6 +41,12 @@ export function slugify(text: string): string {
 
 // Explicit aliases for compiled chronicle keys matching special production slugs
 export const CHRONICLE_ALIASES: Record<string, string> = {
+  'demis-roussos-morir-al-lado-de-mi-amor-historia-en-los-acordes': 'demis-roussos-morir-al-lado-de-mi-amor-historia-en-los-acordes',
+  'demis-roussos-morir-al-lado-de-mi-amor-historia-en-los-acordes-tiktok': 'demis-roussos-morir-al-lado-de-mi-amor-historia-en-los-acordes',
+  'demis-roussos-morir-al-lado-de-mi-amor': 'demis-roussos-morir-al-lado-de-mi-amor-historia-en-los-acordes',
+  'morir-al-lado-de-mi-amor': 'demis-roussos-morir-al-lado-de-mi-amor-historia-en-los-acordes',
+  'morir-de-tu-mano-la-historia-de-un-amor-que-vencio-el-miedo-al-final': 'demis-roussos-morir-al-lado-de-mi-amor-historia-en-los-acordes',
+  'morirdetumanolahistoriadeunamorquevencioelmiedoalfinal': 'demis-roussos-morir-al-lado-de-mi-amor-historia-en-los-acordes',
   'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda': 'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda',
   'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda-tiktok': 'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda',
   'camilo-sesto-vivir-asi-es-morir-de-amor': 'camilo-sesto-vivir-asi-es-morir-de-amor-catedrales-de-leyenda',
