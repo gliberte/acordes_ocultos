@@ -8,7 +8,7 @@
 
 ## 🗓️ Calendario Sugerido de Publicación (Diciembre y Fin de Año — 16 Episodios)
 
-### ✅ Publicados (13 episodios + 2 ediciones navideñas)
+### ✅ Publicados (14 episodios + 2 ediciones navideñas)
 1. ✅ **La Rondallita (Hugo Blanco / Ricardo Cuenci)** — *«Mi Burrito Sabanero»* (1975)
 2. ✅ **Bing Crosby (Irving Berlin)** — *«White Christmas»* (1941 / 1942)
 3. ✅ **José Feliciano** — *«Feliz Navidad»* (1970)
@@ -22,11 +22,11 @@
 11. ✅ **Héctor Lavoe & Willie Colón** — *«Aires de Navidad»* (1970) *(sin pista de audio; listo para audio nativo en IG/TikTok)*
 12. ✅ **Mecano** — *«Un año más»* (1988) *(sin pista de audio; listo para audio nativo en IG/TikTok)*
 13. ✅ **John Lennon & Yoko Ono** — *«Happy Xmas (War Is Over)»* (1971) *(sin pista de audio; listo para audio nativo en IG/TikTok)*
+14. ✅ **Nat King Cole** — *«The Christmas Song (Chestnuts Roasting on an Open Fire)»* (1946) *(sin pista de audio; listo para audio nativo en IG/TikTok)*
 - 🎄 *(Re-edición navideña)* **José Luis Perales** — *«Que canten los niños»* (1985)
 - 🎄 *(Catedrales de Leyenda · edición navideña)* **Dulce** — *«Déjame volver contigo»* (1982)
 
-### 📋 En Cola de Producción (2 episodios — *Wham! descartado; Los Bukis saltado*)
-15. **Nat King Cole** — *«The Christmas Song (Chestnuts Roasting on an Open Fire)»* (1946)
+### 📋 En Cola de Producción (1 episodio — *Wham! descartado; Los Bukis saltado*)
 16. **Band Aid** — *«Do They Know It's Christmas?»* (1984)
 
 ---
