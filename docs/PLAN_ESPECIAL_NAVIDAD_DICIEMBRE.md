@@ -21,13 +21,13 @@
 10. ✅ **Néstor Zavarce (Oswaldo Oropeza)** — *«Faltan cinco pa' las doce»* (1963) *(sin pista de audio; listo para audio nativo en IG/TikTok)*
 11. ✅ **Héctor Lavoe & Willie Colón** — *«Aires de Navidad»* (1970) *(sin pista de audio; listo para audio nativo en IG/TikTok)*
 12. ✅ **Mecano** — *«Un año más»* (1988) *(sin pista de audio; listo para audio nativo en IG/TikTok)*
-13. ✅ **John Lennon & Yoko Ono** — *«Happy Xmas (War Is Over)»* (1971) *(sin pista de audio; listo para audio nativo en IG/TikTok)*
-14. ✅ **Nat King Cole** — *«The Christmas Song (Chestnuts Roasting on an Open Fire)»* (1946) *(sin pista de audio; listo para audio nativo en IG/TikTok)*
+13. ✅ **John Lennon & Yoko Ono** — *«Happy Xmas (War Is Over)»* (1971) *(con audio oficial)*
+14. ✅ **Nat King Cole** — *«The Christmas Song (Chestnuts Roasting on an Open Fire)»* (1946) *(con audio oficial)*
 - 🎄 *(Re-edición navideña)* **José Luis Perales** — *«Que canten los niños»* (1985)
 - 🎄 *(Catedrales de Leyenda · edición navideña)* **Dulce** — *«Déjame volver contigo»* (1982)
 
-### 📋 En Cola de Producción (1 episodio — *Wham! descartado; Los Bukis saltado*)
-16. **Band Aid** — *«Do They Know It's Christmas?»* (1984)
+### 🏁 Plan Especial Navidad Completado (*Wham!, Los Bukis y Band Aid saltados*)
+- **Total producidos con encabezado navideño (`christmas-sleigh`):** **16 videos** (`14` episodios del especial + `2` ediciones navideñas).
 
 ---
 
