@@ -44,6 +44,9 @@ const { slug, initialLikes = 0 } = Astro.props;
         <span>A <strong class="text-amber-400 font-mono">{initialLikes}</strong> melómanos les conmovió esta historia</span>
       )}
     </p>
+    <p id={`reaction-error-${slug}`} class="text-xs text-neutral-400" role="status" hidden>
+      No se pudo guardar el acorde. Inténtalo de nuevo.
+    </p>
   </div>
 </div>
 
@@ -53,10 +56,13 @@ const { slug, initialLikes = 0 } = Astro.props;
     const badge = document.getElementById(`reaction-counter-badge-${slug}`);
     const statusText = document.getElementById(`reaction-status-text-${slug}`);
     const icon = document.getElementById(`reaction-icon-${slug}`);
+    const syncError = document.getElementById(`reaction-error-${slug}`);
     const storageKey = `acordes_liked_${slug}`;
 
     let isLiked = localStorage.getItem(storageKey) === 'true';
     let currentCount = Number(initialLikes) || 0;
+    let busy = false;
+    let hasInteracted = false;
 
     function updateUI(liked, count) {
       if (badge) badge.textContent = count;
@@ -87,9 +93,9 @@ const { slug, initialLikes = 0 } = Astro.props;
     updateUI(isLiked, currentCount);
 
     fetch(`/api/reactions?slug=${encodeURIComponent(slug)}`)
-      .then(r => r.json())
+      .then(r => r.ok ? r.json() : null)
       .then(data => {
-        if (data && typeof data.likes === 'number') {
+        if (!hasInteracted && data && typeof data.likes === 'number') {
           currentCount = data.likes;
           updateUI(isLiked, currentCount);
         }
@@ -98,11 +104,12 @@ const { slug, initialLikes = 0 } = Astro.props;
 
     if (btn) {
       btn.addEventListener('click', async () => {
-        isLiked = !isLiked;
-        localStorage.setItem(storageKey, isLiked ? 'true' : 'false');
-        
-        currentCount = Math.max(0, currentCount + (isLiked ? 1 : -1));
-        updateUI(isLiked, currentCount);
+        if (busy) return;
+        busy = true;
+        hasInteracted = true;
+        btn.disabled = true;
+        if (syncError) syncError.hidden = true;
+        const nextLiked = !isLiked;
 
         try {
           const res = await fetch('/api/reactions', {
@@ -110,16 +117,24 @@ const { slug, initialLikes = 0 } = Astro.props;
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               slug,
-              action: isLiked ? 'like' : 'unlike'
+              action: nextLiked ? 'like' : 'unlike'
             })
           });
           const result = await res.json();
-          if (result && typeof result.likes === 'number') {
-            currentCount = result.likes;
-            updateUI(isLiked, currentCount);
+          if (!res.ok || result?.success !== true || typeof result.likes !== 'number') {
+            throw new Error('Could not sync reaction');
           }
-        } catch (err) {
-          console.warn('Could not sync reaction:', err);
+          isLiked = nextLiked;
+          currentCount = result.likes;
+          updateUI(isLiked, currentCount);
+          try {
+            localStorage.setItem(storageKey, isLiked ? 'true' : 'false');
+          } catch (_) {}
+        } catch {
+          if (syncError) syncError.hidden = false;
+        } finally {
+          busy = false;
+          btn.disabled = false;
         }
       });
     }

@@ -1,126 +1,80 @@
 import type { APIRoute } from 'astro';
 import { supabase } from '../../lib/supabase';
-import { getAllStories } from '../../lib/stories';
 
 export const prerender = false;
 
-// GET: Return current reaction count for a story
+function reply(body: object, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store'
+    }
+  });
+}
+
+function validSlug(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,254}$/i.test(value);
+}
+
+async function findReactionStory(slug: string) {
+  // The catalog can expose the publication slug, the article slug, or the
+  // original story slug. Only an exact, unambiguous match may own reactions.
+  const { data, error } = await supabase
+    .from('published_news')
+    .select('id, production_plan')
+    .or(`production_plan->>slug.eq.${slug},production_plan->>article_slug.eq.${slug},production_plan->story->>slug.eq.${slug}`)
+    .limit(2);
+
+  if (error) throw error;
+  return { row: data?.length === 1 ? data[0] : null, ambiguous: (data?.length ?? 0) > 1 };
+}
+
+function countLikes(value: unknown): number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : 0;
+}
+
 export const GET: APIRoute = async ({ url }) => {
   const slug = url.searchParams.get('slug');
-  if (!slug) {
-    return new Response(JSON.stringify({ error: 'Slug is required' }), {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' }
-    });
-  }
+  if (!validSlug(slug)) return reply({ error: 'Invalid story slug' }, 400);
 
   try {
-    const { data, error } = await supabase
-      .from('published_news')
-      .select('id, production_plan')
-      .order('created_at', { ascending: false });
-
-    if (error || !data) {
-      return new Response(JSON.stringify({ likes: 0 }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
-
-    const cleanSlug = slug.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const row = data.find((r: any) => {
-      const rSlug = (r.production_plan?.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      return rSlug === cleanSlug || rSlug.includes(cleanSlug) || cleanSlug.includes(rSlug);
-    });
-
-    const likes = row?.production_plan?.social?.likes || 0;
-
-    return new Response(JSON.stringify({ success: true, likes }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0'
-      }
-    });
-  } catch (err: any) {
-    return new Response(JSON.stringify({ success: true, likes: 0, offline: true }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0'
-      }
-    });
+    const { row, ambiguous } = await findReactionStory(slug);
+    if (ambiguous) return reply({ error: 'Story could not be resolved uniquely' }, 409);
+    return reply({ success: true, likes: countLikes(row?.production_plan?.social?.likes) });
+  } catch {
+    return reply({ error: 'Could not load reactions' }, 503);
   }
 };
 
-// POST: Increment or decrement reaction count
 export const POST: APIRoute = async ({ request }) => {
+  const body = await request.json().catch(() => null);
+  const { slug, action } = body || {};
+  if (!validSlug(slug) || (action !== 'like' && action !== 'unlike')) {
+    return reply({ error: 'Invalid reaction' }, 400);
+  }
+
   try {
-    const body = await request.json();
-    const { slug, action = 'like' } = body || {};
-
-    if (!slug) {
-      return new Response(JSON.stringify({ error: 'Slug is required' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
-
-    const { data, error } = await supabase
-      .from('published_news')
-      .select('id, production_plan')
-      .order('created_at', { ascending: false });
-
-    if (error || !data) {
-      return new Response(JSON.stringify({ error: 'Story not found' }), {
-        status: 404,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
-
-    const cleanSlug = slug.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const row = data.find((r: any) => {
-      const rSlug = (r.production_plan?.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      return rSlug === cleanSlug || rSlug.includes(cleanSlug) || cleanSlug.includes(rSlug);
-    });
-
-    if (!row) {
-      return new Response(JSON.stringify({ error: 'Story not found' }), {
-        status: 404,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
+    const { row, ambiguous } = await findReactionStory(slug);
+    if (ambiguous) return reply({ error: 'Story could not be resolved uniquely' }, 409);
+    if (!row) return reply({ error: 'Story not found' }, 404);
 
     const currentPlan = row.production_plan || {};
     const social = currentPlan.social || {};
-    const currentLikes = typeof social.likes === 'number' ? social.likes : 0;
-    const newLikes = Math.max(0, action === 'unlike' ? currentLikes - 1 : currentLikes + 1);
-
-    const updatedPlan = {
-      ...currentPlan,
-      social: {
-        ...social,
-        likes: newLikes
-      }
-    };
-
-    const { error: updateError } = await supabase
-      .from('published_news')
-      .update({ production_plan: updatedPlan })
-      .eq('id', row.id);
-
-    if (updateError) {
-      throw updateError;
+    const currentLikes = countLikes(social.likes);
+    const likes = Math.max(0, currentLikes + (action === 'like' ? 1 : -1));
+    if (likes !== currentLikes) {
+      const { data, error } = await supabase
+        .from('published_news')
+        .update({ production_plan: { ...currentPlan, social: { ...social, likes } } })
+        .eq('id', row.id)
+        .select('id')
+        .maybeSingle();
+      if (error || !data) return reply({ error: 'Could not save reaction' }, 503);
     }
 
-    return new Response(JSON.stringify({ success: true, likes: newLikes }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' }
-    });
-  } catch (err: any) {
-    return new Response(JSON.stringify({ success: true, likes: 1, offline: true }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' }
-    });
+    return reply({ success: true, likes });
+  } catch {
+    return reply({ error: 'Could not save reaction' }, 503);
   }
 };
