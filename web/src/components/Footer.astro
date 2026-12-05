@@ -39,7 +39,7 @@ const t = useTranslations(locale);
             Instagram
           </a>
           <span class="text-neutral-700">•</span>
-          <a href="https://tiktok.com/@acordesocultos" target="_blank" rel="noopener" class="text-neutral-400 hover:text-amber-400 transition-colors">
+          <a href={isEn ? "https://tiktok.com/@acordesocultos" : "https://www.tiktok.com/@acordes.ocultos"} target="_blank" rel="noopener" class="text-neutral-400 hover:text-amber-400 transition-colors">
             TikTok
           </a>
           {!isEn && (
