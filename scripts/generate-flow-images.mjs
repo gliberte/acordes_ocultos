@@ -261,10 +261,18 @@ async function generateFlowImages() {
     await page.keyboard.press('Backspace');
     await page.waitForTimeout(250);
     await page.keyboard.insertText(item.prompt);
+    await page.keyboard.type(' ');
     await page.waitForTimeout(1500);
 
     // Click generate button
     const generateBtn = page.locator('button[aria-label="Iniciar generación"], button.generate-icon-button').first();
+    if (await generateBtn.isDisabled()) {
+      const diag = await page.evaluate(() => ({
+        editorTextLen: document.querySelector('.ProseMirror')?.innerText?.trim().length || 0,
+        alerts: Array.from(document.querySelectorAll('[role="alert"], .mat-mdc-snack-bar-container, .error-message')).map(e => e.innerText?.trim()).filter(Boolean)
+      }));
+      console.warn('⚠️ Botón deshabilitado tras insertar texto. Diagnóstico:', JSON.stringify(diag));
+    }
     await generateBtn.click();
     console.log('⏳ Solicitud enviada. Esperando a que culmine la generación...');
 
@@ -336,24 +344,45 @@ async function generateFlowImages() {
         const baseSrc = status.newImg.replace(/=s\d+.*$|=w\d+.*$|=d$/, '');
         const directDownloadUrl = `${baseSrc}=d`;
 
+        const downloadViaBrowser = async (targetUrl) => {
+          const b64 = await page.evaluate(async (u) => {
+            const resp = await fetch(u, { credentials: 'include' });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const ab = await resp.arrayBuffer();
+            const bytes = new Uint8Array(ab);
+            let binary = '';
+            const chunk = 0x8000;
+            for (let k = 0; k < bytes.length; k += chunk) {
+              binary += String.fromCharCode(...bytes.subarray(k, k + chunk));
+            }
+            return btoa(binary);
+          }, targetUrl);
+          return Buffer.from(b64, 'base64');
+        };
+
         try {
-          const downloadRes = await browserContext.request.get(directDownloadUrl, { timeout: 60000 });
-          if (downloadRes.ok()) {
-            const buffer = await downloadRes.body();
+          let buffer = null;
+          try {
+            const downloadRes = await browserContext.request.get(directDownloadUrl, { timeout: 60000 });
+            if (downloadRes.ok()) {
+              buffer = await downloadRes.body();
+            } else {
+              const fallbackRes = await browserContext.request.get(status.newImg, { timeout: 60000 });
+              if (fallbackRes.ok()) buffer = await fallbackRes.body();
+            }
+          } catch (_) {
+            // Fallback to in-browser fetch using Chrome's native system trust store
+            try {
+              buffer = await downloadViaBrowser(directDownloadUrl);
+            } catch (_) {
+              buffer = await downloadViaBrowser(status.newImg);
+            }
+          }
+          if (buffer && buffer.length > 0) {
             writeFileSync(item.targetFullPath, buffer);
             console.log(`💾 ✅ Guardada con éxito: ${item.targetRelPath} (${Math.round(buffer.length / 1024)} KB)`);
             downloaded = true;
             break;
-          } else {
-            console.log(`⚠️ Descarga directa devolvió ${downloadRes.status()}, intentando URL original...`);
-            const fallbackRes = await browserContext.request.get(status.newImg, { timeout: 60000 });
-            if (fallbackRes.ok()) {
-              const buffer = await fallbackRes.body();
-              writeFileSync(item.targetFullPath, buffer);
-              console.log(`💾 ✅ Guardada con éxito (fallback): ${item.targetRelPath} (${Math.round(buffer.length / 1024)} KB)`);
-              downloaded = true;
-              break;
-            }
           }
         } catch (downloadErr) {
           console.error(`❌ Error al descargar imagen:`, downloadErr.message);
