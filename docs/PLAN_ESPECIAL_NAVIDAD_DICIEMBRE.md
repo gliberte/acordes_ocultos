@@ -8,7 +8,7 @@
 
 ## 🗓️ Calendario Sugerido de Publicación (Diciembre y Fin de Año — 16 Episodios)
 
-### ✅ Publicados (14 episodios + 2 ediciones navideñas)
+### ✅ Publicados / Producidos (15 episodios + 2 ediciones navideñas)
 1. ✅ **La Rondallita (Hugo Blanco / Ricardo Cuenci)** — *«Mi Burrito Sabanero»* (1975)
 2. ✅ **Bing Crosby (Irving Berlin)** — *«White Christmas»* (1941 / 1942)
 3. ✅ **José Feliciano** — *«Feliz Navidad»* (1970)
@@ -23,11 +23,12 @@
 12. ✅ **Mecano** — *«Un año más»* (1988) *(sin pista de audio; listo para audio nativo en IG/TikTok)*
 13. ✅ **John Lennon & Yoko Ono** — *«Happy Xmas (War Is Over)»* (1971) *(con audio oficial)*
 14. ✅ **Nat King Cole** — *«The Christmas Song (Chestnuts Roasting on an Open Fire)»* (1946) *(con audio oficial)*
+15. ✅ **Dan Fogelberg** — *«Same Old Lang Syne»* (1980) *(con audio oficial · versión ES + Secret Chords EN)*
 - 🎄 *(Re-edición navideña)* **José Luis Perales** — *«Que canten los niños»* (1985)
 - 🎄 *(Catedrales de Leyenda · edición navideña)* **Dulce** — *«Déjame volver contigo»* (1982)
 
 ### 🏁 Plan Especial Navidad Completado (*Wham!, Los Bukis y Band Aid saltados*)
-- **Total producidos con encabezado navideño (`christmas-sleigh`):** **16 videos** (`14` episodios del especial + `2` ediciones navideñas).
+- **Total producidos con encabezado navideño (`christmas-sleigh`):** **17 videos en español** (`15` episodios del especial + `2` ediciones navideñas) y **7 videos en inglés** (*Secret Chords*).
 
 ---
 
