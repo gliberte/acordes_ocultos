@@ -26,9 +26,9 @@ In the aisle, he came face to face with **Jill Anderson Greulich**, his high sch
 
 ### II. Two Hours in a Parked Car as the Snow Turned Into Rain
 
-With every bar in town closed for Christmas Eve, they bought a six-pack of beer and climbed into her parked car to get out of the cold.
+They bought a six-pack of beer and stayed in Jill’s car, catching up and laughing for about two hours, as she later recalled.
 
-For two hours, as December snow fell outside the windshield, they spoke with the quiet honesty that only distance allows: she told him about marrying an architect who gave her warmth and stability; he talked about his life on the road as a musician. There were no bitter words or impossible promises—only a toast to lost innocence and a brief kiss before going their separate ways.
+In the song, the husband is an architect. In real life, Jill’s then-husband was a physical education teacher, she told the [*Peoria Journal Star*](https://tomhampton.wordpress.com/2020/11/02/another-auld-lang-syne/). She declined to discuss the lyric about her feelings for him.
 
 As she drove off into the winter night, the snow began turning into rain. Five years later, in **1980**, Fogelberg released *«Same Old Lang Syne»*, immortalizing every beat of that evening.
 

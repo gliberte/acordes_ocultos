@@ -26,9 +26,9 @@ En uno de los pasillos se topó de frente con **Jill Anderson Greulich**, su nov
 
 ### II. Dos horas dentro de un auto mientras la nieve se volvía lluvia
 
-Al comprobar que todos los bares del pueblo estaban cerrados por ser Nochebuena, compraron un *six-pack* de cerveza y se sentaron dentro del auto estacionado de ella.
+Compraron un paquete de seis cervezas y se quedaron conversando en el auto de Jill. Según recordó ella, pasaron unas dos horas poniéndose al día y riéndose.
 
-Durante dos horas, mientras caía la nieve de diciembre, hablaron con una franqueza que solo permite la distancia del tiempo: ella le contó que se había casado con un arquitecto buscando un hogar estable; él le habló de su vida errante sobre los escenarios. No hubo rencor ni promesas imposibles, apenas un brindis por la inocencia que ambos habían dejado atrás y un beso breve antes de despedirse.
+En la canción, el esposo es arquitecto. En la vida real, su entonces marido era profesor de educación física, según contó Jill en una [entrevista con el *Peoria Journal Star*](https://tomhampton.wordpress.com/2020/11/02/another-auld-lang-syne/). Jill prefirió no comentar el verso sobre sus sentimientos hacia él.
 
 Cuando ella arrancó el coche y se alejó por la calle nevada, la nieve comenzó a convertirse en lluvia (*«the snow turned into rain»*). Cinco años después, en **1980**, Fogelberg publicó *«Same Old Lang Syne»*, convirtiendo aquella noche en una de las baladas navideñas más queridas de la música estadounidense.
 
