@@ -301,3 +301,17 @@ A fin de eliminar la dependencia de cuotas o caídas de bases de datos externas 
    - **Pilar 2: Mecenazgo Cultural Independiente ($3, $5, $10+ USD vía Gumroad `ryhupd`)**: Aporte voluntario libre y no transaccional destinado exclusivamente a cubrir costes de hemerografía, licencias de audio y servidores para mantener el archivo libre de publicidad invasiva. No incluye la obra completa de 28 crónicas.
    - **Pilar 3: Suscripción Gratuita (La Cofradía / Boletín)**: El endpoint `/api/subscribe` almacena los correos en Cloudflare R2 (`subscribers/subscribers.json`), notifica a Telegram y confirma la suscripción con la entrega semanal de nuevas crónicas y una **muestra exclusiva de 3 crónicas de colección de bienvenida**.
 
+
+
+---
+
+## ✨ Nueva Categoría: "Acordes Fantásticos"
+
+**Concepto Central:** Categoría contemplativa, onírica y poética dedicada a **piezas musicales instrumentales, orquestales o clásicas** (sin letra ni anécdota biográfica obligatoria, ej. *Twinkling Lights Reverie* de Auni, música clásica de Debussy, Chopin, Satie, Vivaldi, o bandas sonoras cinematográficas).
+
+### 🌌 Reglas Editoriales y Visuales de "Acordes Fantásticos"
+* **Ficción Onírica Declarada (Sin Fricción Documental):** Al presentarse bajo el sello propio `topic: "acordes-fantasticos"` (**Acordes Fantásticos**), el espectador sabe desde el segundo cero que **no** se trata de una biografía histórica ni de hechos documentales, sino de un **viaje visual imaginado** nacido de las emociones que evoca la melodía.
+* **9 Escenas con Arco Visual Continuo (INNEGOCIABLE):** Se mantiene la regla técnica de **exactamente 9 escenas** + portada (`cover_bg.png`), pero en lugar de 9 postales inconexas, deben conformar una **historia onírica continua** (mismo universo estético, paleta coherente y un hilo conductor simbólico que evoluciona en sincronía con la intensidad de la música).
+* **Micro-Poesía Pura y Breve en Subtítulos:** Los subtítulos son breves frases de meditación, ingenio, asombro o poesía pura (**~10 a 16 palabras por escena**) que dejan respirar la música y las imágenes. Prohibidos los clichés vacíos de autoayuda.
+* **Sin Crónica Extendida Obligatoria:** A diferencia de *Acordes Ocultos*, *Catedrales de Leyenda* o *Destellos de Gloria*, esta categoría **NO requiere crónica extendida de 1,800–2,600 palabras**. Se acompaña únicamente de un **copy poético inspiracional breve** para redes sociales (con botón de 1 toque en Telegram).
+* **Estética de Portada y Encabezado:** Portada vertical 9:16 con título de la pieza y compositor/artista; encabezado estándar o navideño (`christmas-sleigh`) cuando sea una pieza invernal de diciembre.
