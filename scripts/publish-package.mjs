@@ -48,6 +48,7 @@ const parseArgs = () => {
     skipCloudflare: false,
     skipSupabase: false,
     skipVault: false,
+    forceStills: false,
     env: process.env.ENV_FILE
   };
 
@@ -73,6 +74,8 @@ const parseArgs = () => {
       options.skipSupabase = true;
     } else if (arg === '--skip-vault') {
       options.skipVault = true;
+    } else if (arg === '--force-stills') {
+      options.forceStills = true;
     }
   }
 
@@ -709,6 +712,44 @@ const saveToSupabase = async ({story, editorialPackage, files, videoPath, videoS
   };
 };
 
+let activeTelegramThreadId = null;
+
+const resolveTelegramThreadId = (story, explicitTopic = null) => {
+  const topicArg = (explicitTopic || '').toLowerCase().trim();
+  if (topicArg === 'general' || topicArg === 'none') return null;
+  if (topicArg === 'navidad' || topicArg === 'christmas') return Number(process.env.TELEGRAM_TOPIC_NAVIDAD) || null;
+  if (topicArg === 'vip' || topicArg === 'tiktok-vip') return Number(process.env.TELEGRAM_TOPIC_VIP) || null;
+  if (topicArg === 'catedrales') return Number(process.env.TELEGRAM_TOPIC_CATEDRALES) || null;
+  if (topicArg === 'historia') return Number(process.env.TELEGRAM_TOPIC_HISTORIA) || null;
+  if (topicArg === 'fantasticos' || topicArg === 'acordes-fantasticos') {
+    return Number(process.env.TELEGRAM_TOPIC_FANTASTICOS) || null;
+  }
+  if (topicArg === 'secret-chords' || topicArg === 'en' || topicArg === 'english') {
+    return Number(process.env.TELEGRAM_TOPIC_SECRET_CHORDS) || null;
+  }
+
+  const brand = String(story?.brand || story?.topic || '').toLowerCase();
+  const topic = String(story?.topic || '').toLowerCase();
+  const slugAndTitle = `${story?.slug || ''} ${story?.title || ''}`.toLowerCase();
+
+  if (story?.lang === 'en' || brand === 'secret-chords') {
+    return Number(process.env.TELEGRAM_TOPIC_SECRET_CHORDS) || null;
+  }
+  if (topic === 'acordes-fantasticos' || brand === 'acordes-fantasticos') {
+    return Number(process.env.TELEGRAM_TOPIC_FANTASTICOS) || null;
+  }
+  if (brand === 'catedrales-de-leyenda') {
+    return Number(process.env.TELEGRAM_TOPIC_CATEDRALES) || null;
+  }
+  if (brand === 'historia-en-los-acordes') {
+    return Number(process.env.TELEGRAM_TOPIC_HISTORIA) || null;
+  }
+  if (/(navidad|christmas|xmas|burrito|drummer|silent-night|noche-de-paz|ano-viejo|cinco-pa-las-doce|un-ano-mas|villancico)/.test(slugAndTitle)) {
+    return Number(process.env.TELEGRAM_TOPIC_NAVIDAD) || null;
+  }
+  return null;
+};
+
 const sendTelegramMessage = async (html, replyMarkup = null) => {
   const token = process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN;
   const chatId =
@@ -727,6 +768,10 @@ const sendTelegramMessage = async (html, replyMarkup = null) => {
     parse_mode: 'HTML',
     disable_web_page_preview: false
   };
+
+  if (activeTelegramThreadId) {
+    body.message_thread_id = activeTelegramThreadId;
+  }
 
   if (replyMarkup) {
     body.reply_markup = replyMarkup;
@@ -762,6 +807,9 @@ const sendTelegramDocument = async (filePath, caption) => {
   const form = new FormData();
   const file = new Blob([readFileSync(filePath)], {type: 'application/octet-stream'});
   form.append('chat_id', chatId);
+  if (activeTelegramThreadId) {
+    form.append('message_thread_id', String(activeTelegramThreadId));
+  }
   form.append('caption', caption);
   form.append('document', file, basename(filePath));
 
@@ -794,6 +842,9 @@ const sendTelegramVideo = async (videoPath, caption) => {
   const form = new FormData();
   const file = new Blob([readFileSync(videoPath)], {type: 'video/mp4'});
   form.append('chat_id', chatId);
+  if (activeTelegramThreadId) {
+    form.append('message_thread_id', String(activeTelegramThreadId));
+  }
   form.append('caption', caption);
   form.append('parse_mode', 'HTML');
   form.append('video', file, basename(videoPath));
@@ -967,59 +1018,61 @@ const main = async () => {
     }
   });
 
+  const isFreshRelativeToStory = (candidatePath) => {
+    if (!existsSync(candidatePath) || statSync(candidatePath).size === 0) return false;
+    try {
+      return statSync(candidatePath).mtimeMs >= statSync(options.story).mtimeMs;
+    } catch {
+      return true;
+    }
+  };
+
+  const ensureStillAsset = (compositionId, fileName, targetAssetPath, label) => {
+    const outPath = join(rootDir, 'out', fileName);
+    if (!options.forceStills) {
+      if (isFreshRelativeToStory(targetAssetPath)) {
+        console.log(`⚡ Reutilizando ${label} existente en ${fileName} (actualizado respecto al guion).`);
+        copyFileSync(targetAssetPath, outPath);
+        return targetAssetPath;
+      }
+      if (isFreshRelativeToStory(outPath)) {
+        console.log(`⚡ Reutilizando ${label} existente en out/${fileName} (actualizado respecto al guion).`);
+        copyFileSync(outPath, targetAssetPath);
+        return targetAssetPath;
+      }
+    }
+
+    try {
+      console.log(`🎨 Generando ${label} (${fileName}) para "${story.title}"...`);
+      execSync(`npx remotion still src/index.ts ${compositionId} "${targetAssetPath}" --props="${options.story}"`, {
+        cwd: rootDir,
+        stdio: 'inherit'
+      });
+    } catch (err) {
+      console.warn(`⚠️ No se pudo auto-generar ${fileName}: ${err.message}`);
+    }
+
+    if (existsSync(targetAssetPath)) {
+      copyFileSync(targetAssetPath, outPath);
+      return targetAssetPath;
+    }
+    return null;
+  };
+
   let coverPath = null;
-  let teaserPath = null;
+  const teaserPath = null; // Desactivado por directriz editorial: ya no se genera ni se incluye story_teaser.png
   const firstAsset = story.assets?.[0]?.src;
   if (firstAsset) {
     const coverName = story.brand === 'secret-chords' ? 'cover_eng.png' : 'cover.png';
     const assetDir = resolve(rootDir, 'public', firstAsset, '..');
     mkdirSync(assetDir, { recursive: true });
-    let potentialCover = join(assetDir, coverName);
-    if (!existsSync(potentialCover)) {
-      try {
-        console.log(`🎨 Generando portada (${coverName}) para "${story.title}"...`);
-        execSync(`npx remotion still src/index.ts StoryCover "${potentialCover}" --props="${options.story}"`, {
-          cwd: rootDir,
-          stdio: 'inherit'
-        });
-      } catch (err) {
-        console.warn(`⚠️ No se pudo auto-generar ${coverName}: ${err.message}`);
-      }
-    }
-    if (existsSync(potentialCover)) {
-      coverPath = potentialCover;
-      copyFileSync(potentialCover, join(rootDir, 'out', coverName));
-    }
-
-    const potentialTeaser = join(assetDir, 'story_teaser.png');
-    if (!existsSync(potentialTeaser)) {
-      try {
-        console.log(`🎞️ Generando Story Teaser (story_teaser.png) para "${story.title}"...`);
-        execSync(`npx remotion still src/index.ts StoryTeaser "${potentialTeaser}" --props="${options.story}"`, {
-          cwd: rootDir,
-          stdio: 'inherit'
-        });
-      } catch (err) {
-        console.warn(`⚠️ No se pudo auto-generar story_teaser.png: ${err.message}`);
-      }
-    }
-    if (existsSync(potentialTeaser)) {
-      teaserPath = potentialTeaser;
-      copyFileSync(potentialTeaser, join(rootDir, 'out', 'story_teaser.png'));
-    }
+    coverPath = ensureStillAsset('StoryCover', coverName, join(assetDir, coverName), 'portada');
   }
 
   if (!coverPath) {
     const outCover = join(rootDir, 'out', story.brand === 'secret-chords' ? 'cover_eng.png' : 'cover.png');
     if (existsSync(outCover)) {
       coverPath = outCover;
-    }
-  }
-
-  if (!teaserPath) {
-    const outTeaser = join(rootDir, 'out', 'story_teaser.png');
-    if (existsSync(outTeaser)) {
-      teaserPath = outTeaser;
     }
   }
 
@@ -1107,6 +1160,9 @@ const main = async () => {
   }
 
   if (!options.dryRun && !options.skipTelegram) {
+    const topicIdx = process.argv.indexOf('--topic');
+    const explicitTopic = topicIdx !== -1 ? process.argv[topicIdx + 1] : null;
+    activeTelegramThreadId = resolveTelegramThreadId(story, explicitTopic);
     let summary = [
       `<b>${escapeHtml(editorialPackage.title)}</b>`,
       '',
@@ -1125,11 +1181,11 @@ const main = async () => {
 
     await sendTelegramMessage(summary);
 
-    // Mensaje exclusivo para Copy de Instagram con toque directo para copiar
+    // Mensaje exclusivo para Copy de Instagram con botón de copiar
     const copyIgMessage = [
-      `<b>📋 COPY INSTAGRAM (Toca el recuadro abajo para copiar todo con un solo toque):</b>`,
+      `<b>📋 COPY INSTAGRAM (Toca el botón de copiar en el recuadro):</b>`,
       '',
-      `<pre>${escapeHtml(editorialPackage.copy)}</pre>`
+      `<pre><code class="language-copy">${escapeHtml(editorialPackage.copy)}</code></pre>`
     ].join('\n');
     await sendTelegramMessage(copyIgMessage);
 
@@ -1142,9 +1198,9 @@ const main = async () => {
         const cleanTiktok = parts[1].replace(/^\s*\*[^*]+\*\s*/, '').trim();
         if (cleanTiktok) {
           const copyTtMessage = [
-            `<b>🎵 COPY TIKTOK (Toca el recuadro abajo para copiar con un solo toque):</b>`,
+            `<b>🎵 COPY TIKTOK (Toca el botón de copiar en el recuadro):</b>`,
             '',
-            `<pre>${escapeHtml(cleanTiktok)}</pre>`
+            `<pre><code class="language-copy">${escapeHtml(cleanTiktok)}</code></pre>`
           ].join('\n');
           await sendTelegramMessage(copyTtMessage);
         }
