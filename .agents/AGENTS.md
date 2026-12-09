@@ -69,6 +69,8 @@ Directriz del usuario del 5 de octubre de 2026, aplicable a contenidos futuros.
 * **Sensación de documental real:** Priorizar gestos espontáneos, interacciones y entornos verosímiles de época. Las recreaciones deben conservar su identificación como tales y no presentarse como fotografías de archivo o pruebas del acontecimiento. La naturalidad visual nunca autoriza inventar hechos, llanto, diálogos o estados psicológicos no documentados.
 * **Música como motor emocional:** Escuchar el fragmento seleccionado antes de cerrar la secuencia y planificar cómo sus frases, cambios de intensidad y momentos culminantes sostienen la tensión, el dramatismo y la emotividad de las imágenes y los subtítulos, respetando los formatos del canal. Buscar nostalgia, reconocimiento y conmoción desde la experiencia humana real y la canción.
 * **Revisión antes de generar y renderizar:** Revisar las nueve escenas como conjunto para detectar poses, encuadres y soluciones visuales repetidos. Después evaluar el montaje con la música, no solo cada imagen aislada: cada escena debe avanzar la historia y aportar un matiz emocional propio.
+* **Exclusividad de Escenas Sencillas (Cero Collages - INNEGOCIABLE)**:
+  - Queda descartado el uso de composiciones tipo collage, pantalla dividida (*split-screen*) o montajes multicapa. Todas las escenas (1 a 9) deben ser **planos cinematográficos únicos, limpios y sencillos** (un solo encuadre documental enfocado en la acción, los personajes o el entorno), con el tercio inferior despejado o en penumbra para garantizar la legibilidad de los subtítulos y estrictamente sin texto generado por IA (`strictly NO text, NO letters, NO words, NO typography`).
 
 ## ✍️ Tono y Sentimiento Editorial
 * **Tono Humano y Poético**: Evitar narrativas secas, netamente periodísticas, frías u objetivas. El guion, los subtítulos y los copys deben estar impregnados de sensibilidad artística, humanidad, alma y sentimiento lírico, conectando emocionalmente con la audiencia. Debe combinar de manera orgánica la información objetiva de la anécdota con la poesía, la metáfora y la belleza íntima de la historia, usando símiles y figuras retóricas sin diluir el rigor de los hechos históricos.
@@ -111,17 +113,26 @@ Directriz del usuario del 5 de octubre de 2026, aplicable a contenidos futuros.
 
 ---
 
-## 📰 Capa Editorial Escrita: Crónicas para Substack (`articles/`)
-Para la publicación semanal de crónicas extendidas de valor ampliado (~1.000 a 1.400 palabras), cada entrega cuenta con su **carpeta dedicada modular**:
+## 📰 Capa Editorial Escrita: Crónicas Extendidas (`articles/`)
+Cada producción cuenta con una **crónica extendida de investigación profunda** en su **carpeta dedicada modular**:
 * **Ruta**: `articles/<slug-del-tema>/`
+* **Estándar Innegociable de Profundidad y Extensión (Directriz del usuario)**:
+  - **Extensión mínima obligatoria**: **1.800 a 2.600 palabras** (tiempo de lectura real de **8 a 12 minutos**, tanto en `article.md` como en `article.en.md` cuando sea bilingüe). Quedan descartados los textos breves de 600–900 palabras (~3–4 minutos).
+  - **Prohibición de «Reel alargado»**: La crónica **jamás** debe sentirse como un simple parafraseo expandido de las 9 escenas del Reel ni del copy de Instagram. Debe ofrecer un verdadero ensayo periodístico-literario con información, matices y contexto que no caben en 90 segundos:
+    1. Contexto histórico, social, político o cultural de la época.
+    2. Biografía íntima y antecedentes reales de los protagonistas (no solo el episodio puntual).
+    3. Detalles documentados de la gestación, sesiones de estudio, decisiones creativas, fricciones o testimonios de época.
+    4. Lectura humana y emocional de los versos clave y de lo que ocurrió después con la canción y sus protagonistas.
+    5. Citas textuales verificadas y fuentes primarias reales (cero alucinaciones).
+  - **Arquitectura mínima**: Prólogo inmersivo + **5 a 7 actos narrativos sustanciosos** (con 3 a 5 imágenes clave intercaladas de `images/`) + Epílogo humano + sección `### 📚 Fuentes y Archivo Documental`.
 * **Estructura Interna Obligatoria**:
-  - `article.md`: Texto completo de la crónica estructurada en prólogo, actos narrativos, citas textuales, epílogo y llamado a la comunidad.
-  - `images/`: Carpeta que contiene las fotografías históricas reales de archivo, recortes documentales de prensa y fotogramas clave de la producción, enlazados de forma relativa dentro del markdown (`images/<archivo>`).
-* **Enlace y Publicación Web Innegociable**:
-  - **Sincronización Total con el Sitio Web**: Cada nueva producción debe enlazar su crónica extendida para que esté disponible de inmediato en el sitio web (`/historias/[slug]`).
-  - **Identificador y Aliases**: El JSON de la historia debe incluir los campos `"slug"` y `"articleSlug"` apuntando a la carpeta de la crónica en `articles/<slug-del-tema>/`. Asimismo, el mapa `CHRONICLE_ALIASES` en `web/src/lib/stories.ts` debe registrar el alias del slug de publicación hacia la crónica correspondiente.
-  - **Almacenamiento en Supabase**: El script `publish-package.mjs` debe verificar y subir el contenido íntegro de la crónica en el campo `web_article` de la tabla `published_news` (evitando almacenar únicamente el copy de redes).
-  - **Compilación y Bóveda**: Ejecutar siempre `npm run chronicle:sync` para compilar el dataset en `web/src/data/chronicles.json`, optimizar las imágenes en `web/public/articles/<slug>/images/*.webp`, generar `lectura_movil.html` y sincronizar la Bóveda Maestra en Google Drive.
+  - `article.md` (y `article.en.md` para *Secret Chords*): Texto completo de la crónica con frontmatter completo.
+  - `images/`: Carpeta con fotografías históricas/fotogramas clave enlazados de forma relativa (`images/<archivo>`).
+* **Enlace y Publicación Web Innegociable (100% Cloudflare R2 + Catálogo Local, CERO Supabase)**:
+  - **Sin Supabase**: Por optimización de costos, NO se utiliza Supabase. La fuente de verdad del sitio web es **Cloudflare R2** (`catalog/stories_catalog.json` y `acordes-ocultos/catalog/stories_catalog.json`) respaldado por `web/src/data/stories_catalog.json`.
+  - **Visibilidad controlada por Reel ID**: Una crónica solo se muestra públicamente en el sitio web cuando tiene registrado su `instagramUrl` (Reel ID de Instagram). Toda nueva producción debe registrarse en `web/src/data/stories_catalog.json` y subirse a Cloudflare R2 con `instagramUrl: null` hasta que se publique el Reel.
+  - **Identificador y Aliases**: El JSON de la historia debe incluir `"slug"` y `"articleSlug"` apuntando a `articles/<slug-del-tema>/`, y `CHRONICLE_ALIASES` en `web/src/lib/stories.ts` debe registrar sus alias.
+  - **Compilación y Bóveda**: Ejecutar siempre `npm run chronicle:sync` para compilar `web/src/data/chronicles.json` y `web/src/data/chronicles_en.json`, optimizar imágenes en `web/public/articles/<slug>/images/*.webp`, generar `lectura_movil.html` y sincronizar la Bóveda Maestra en Google Drive.
 
 ---
 
@@ -248,6 +259,9 @@ Para todas las producciones del proyecto (*Acordes Ocultos*, *Historia en los Ac
    - **PROHIBIDO PAUSAR LA PRODUCCIÓN POR AGOTAMIENTO DE CUOTA DEL SANDBOX**: Si la cuota del sandbox está agotada o se agota a mitad del proceso de generación, el agente **DEBE pasar de inmediato y automáticamente a Google Flow (`npm run assets:flow`) para generar las imágenes restantes**, sin detenerse a consultar al usuario si desea esperar o pausar.
    - La producción solo se detendrá a consultar al usuario si Google Flow presenta un rechazo explícito por filtros de moderación/seguridad de contenido o si la sesión de Google Flow requiere inicio manual (`npm run flow:login`). De lo contrario, la ejecución de `npm run assets:flow` es inmediata y transparente.
    - Ventaja: Generación nativa en 9:16 de alta resolución con descarga directa en `public/videos/<slug>/`.
+
+3. **Tercera Opción (ChatGPT — Bajo Indicación Expresa del Usuario o Agotamiento Total)**:
+   - Se utilizará ChatGPT (`scripts/generate-chatgpt-images.mjs`) **únicamente cuando el usuario lo indique de forma explícita**, o en el caso excepcional de que tanto la herramienta interna como Google Flow tengan suspensión de tokens/cuota.
 
 ---
 
