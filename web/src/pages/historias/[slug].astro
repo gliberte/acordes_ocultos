@@ -9,7 +9,7 @@ import StoryShare from '../../components/StoryShare.astro';
 import StoryComments from '../../components/StoryComments.astro';
 import NewsletterBox from '../../components/NewsletterBox.astro';
 import { getAllStories, isPublishedEnglishStory } from '../../lib/stories';
-import { formatChronicleMarkdown } from '../../lib/markdown';
+import { estimateReadingMinutes, formatChronicleMarkdown } from '../../lib/markdown';
 
 const { slug } = Astro.params;
 const isPreview = Astro.url.searchParams.get('preview') === 'true' && Astro.locals.isAdmin;
@@ -47,6 +47,8 @@ const relatedStories = allStories
   .slice(0, 3);
 
 const formattedContent = formatChronicleMarkdown(story.content, story.articleSlug || story.slug);
+const readingSource = story.content || (story.scenes || []).map((sc: any) => sc?.text || '').join(' ');
+const readingMinutes = estimateReadingMinutes(readingSource);
 
 Astro.response.headers.set('Cache-Control', isPreview ? 'private, no-store' : 'public, max-age=0, must-revalidate');
 
@@ -250,7 +252,7 @@ const articleSchema = {
           <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-neutral-400">
             <span>Archivo Acordes Ocultos</span>
             <span>•</span>
-            <span>Lectura estimada: ~4 min</span>
+            <span>Lectura estimada: ~{readingMinutes} min</span>
             {story.songTitle && (
               <>
                 <span>•</span>

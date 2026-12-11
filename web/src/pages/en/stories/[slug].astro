@@ -6,7 +6,7 @@ import StoryShare from '../../../components/StoryShare.astro';
 import NewsletterBoxEn from '../../../components/NewsletterBoxEn.astro';
 import { getAllStories, hasValidInstagramUrl, isPublishedEnglishStory } from '../../../lib/stories';
 import { getCategoryLabelEn } from '../../../lib/categories';
-import { formatChronicleMarkdown } from '../../../lib/markdown';
+import { estimateReadingMinutes, formatChronicleMarkdown } from '../../../lib/markdown';
 
 const { slug } = Astro.params;
 const isPreview = Astro.url.searchParams.get('preview') === 'true' && Astro.locals.isAdmin;
@@ -39,6 +39,7 @@ const relatedStories = allStories
   .slice(0, 3);
 
 const formattedContent = formatChronicleMarkdown(story.contentEn, story.articleSlug || story.slug);
+const readingMinutes = estimateReadingMinutes(story.contentEn);
 
 Astro.response.headers.set('Cache-Control', isPreview ? 'private, no-store' : 'public, max-age=0, must-revalidate');
 
@@ -218,7 +219,7 @@ const articleSchema = {
           <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs text-neutral-400">
             <span>Secret Chords Archive</span>
             <span>•</span>
-            <span>Read time: ~6 min</span>
+            <span>Read time: ~{readingMinutes} min</span>
             {story.songTitle && (
               <>
                 <span>•</span>

@@ -4,6 +4,7 @@ import BrandBanner from '../../components/BrandBanner.astro';
 import NewsletterBoxEn from '../../components/NewsletterBoxEn.astro';
 import { getAllEnglishStories } from '../../lib/stories';
 import { getCategoryLabelEn } from '../../lib/categories';
+import { estimateReadingMinutes } from '../../lib/markdown';
 
 const allEnglishStories = await getAllEnglishStories();
 const activeCat = Astro.url.searchParams.get('cat') || 'all';
@@ -22,6 +23,7 @@ const englishStories = activeCat !== 'all'
 
 // Top featured chronicle
 const featuredStory = englishStories[0] || null;
+const featuredReadingMinutes = featuredStory ? estimateReadingMinutes(featuredStory.contentEn) : 6;
 const remainingStories = englishStories.slice(1);
 
 Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
@@ -172,7 +174,7 @@ const websiteSchema = {
               </a>
 
               <span class="text-[11px] text-neutral-500 font-sans">
-                ~8 min read
+                ~{featuredReadingMinutes} min read
               </span>
             </div>
           </div>

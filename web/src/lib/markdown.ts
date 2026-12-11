@@ -64,6 +64,23 @@ export function extractCleanSummary(md: string, maxLength = 220): string {
   return plain.length > maxLength ? plain.slice(0, maxLength).trim() + '...' : plain;
 }
 
+/**
+ * Estimates reading time in minutes from markdown or plain text content.
+ * Strips YAML frontmatter, images, markdown links/syntax, and URLs before counting words.
+ */
+export function estimateReadingMinutes(content?: string | null, wordsPerMinute = 200): number {
+  if (!content) return 1;
+  const plain = stripFrontmatter(content)
+    .replace(/!\[.*?\]\(.*?\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[#>*_`~|-]+/g, ' ')
+    .trim();
+  if (!plain) return 1;
+  const wordCount = plain.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(wordCount / wordsPerMinute));
+}
+
 export function escapeHtml(raw: string): string {
   return (raw || '')
     .replace(/&/g, '&amp;')
