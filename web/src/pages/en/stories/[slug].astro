@@ -191,7 +191,7 @@ const articleSchema = {
           <span class="px-2.5 py-0.5 sm:px-3 sm:py-1 bg-gradient-to-r from-amber-500 to-amber-600 text-black text-[10px] sm:text-xs font-black uppercase tracking-wider rounded-sm shadow-md font-sans flex items-center gap-1.5">
             <span>📖 Full Investigation</span>
           </span>
-          {story.views && story.views >= 10_000 && (
+          {(story.views ?? 0) >= 10_000 && (
             <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 bg-black/70 backdrop-blur-md text-neutral-300 border border-neutral-700 text-[10px] sm:text-xs font-mono rounded-sm flex items-center gap-1">
               <svg class="w-3 h-3 text-amber-400 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />

@@ -112,7 +112,7 @@ const websiteSchema = {
                   📖 Investigación Completa
                 </span>
               )}
-              {featuredStory.views && featuredStory.views >= 50_000 && (
+              {(featuredStory.views ?? 0) >= 50_000 && (
                 <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-neutral-900/80 text-neutral-300 border border-neutral-700 text-[10px] font-mono">
                   🔥 {formatViewsCount(featuredStory.views)} visualizaciones en Instagram
                 </span>
@@ -168,7 +168,7 @@ const websiteSchema = {
                   <span>⚡ Estreno Reciente</span>
                 </span>
               )}
-              {featuredStory.views && featuredStory.views >= 10_000 && (
+              {(featuredStory.views ?? 0) >= 10_000 && (
                 <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 bg-black/70 backdrop-blur-md text-neutral-300 border border-neutral-700 text-[10px] sm:text-xs font-mono rounded-sm flex items-center gap-1">
                   <svg class="w-3 h-3 text-amber-400 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -270,7 +270,7 @@ const websiteSchema = {
                   <h3 class="font-serif text-sm font-bold text-neutral-200 group-hover:text-amber-300 transition-colors line-clamp-2 leading-snug">
                     {story.title}
                   </h3>
-                  {story.views && story.views > 0 && (
+                  {(story.views ?? 0) > 0 && (
                     <div class="mt-1 flex items-center gap-1 text-[11px] font-mono text-neutral-400 group-hover:text-amber-400/90 transition-colors">
                       <svg class="w-3 h-3 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -387,7 +387,7 @@ const websiteSchema = {
                     </span>
                   </>
                 )}
-                {latestStory.views && latestStory.views > 0 && (
+                {(latestStory.views ?? 0) > 0 && (
                   <span class="ml-auto inline-flex items-center gap-1 text-[11px] font-mono text-neutral-400 bg-neutral-900/80 px-2 py-0.5 rounded border border-neutral-700">
                     <svg class="w-3 h-3 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
