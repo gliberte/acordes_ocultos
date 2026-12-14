@@ -176,14 +176,39 @@ async function generateChatGPTImages() {
     process.exit(1);
   }
 
-  // Dismiss any dialogs / popups
-  try {
-    const dismissBtn = page.locator('button:has-text("Stay logged out"), button:has-text("Continuar"), button:has-text("Aceptar"), [aria-label="Cerrar"], [aria-label="Close"]').first();
-    if (await dismissBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await dismissBtn.click().catch(() => {});
-      await page.waitForTimeout(1000);
-    }
-  } catch (_) {}
+  // Dismiss any dialogs / popups / announcement modals
+  async function dismissPopups() {
+    try {
+      await page.keyboard.press('Escape').catch(() => {});
+      await page.waitForTimeout(300);
+      const dismissSelectors = [
+        '[role="dialog"] button[aria-label="Cerrar"]',
+        '[role="dialog"] button[aria-label="Close"]',
+        '[role="dialog"] button:has-text("Ahora no")',
+        '[role="dialog"] button:has-text("Not now")',
+        '[role="dialog"] button:has-text("Entendido")',
+        '[role="dialog"] button:has-text("Got it")',
+        '[role="dialog"] button:has-text("Omitir")',
+        '[role="dialog"] button:has-text("Skip")',
+        '[role="dialog"] button:has-text("Cerrar")',
+        '[role="dialog"] button:has-text("Close")',
+        'button:has-text("Stay logged out")',
+        'button:has-text("Continuar")',
+        'button:has-text("Aceptar")',
+        '[aria-label="Cerrar"]',
+        '[aria-label="Close"]'
+      ];
+      for (const sel of dismissSelectors) {
+        const btn = page.locator(sel).first();
+        if (await btn.isVisible({ timeout: 400 }).catch(() => false)) {
+          await btn.click({ timeout: 2000 }).catch(() => {});
+          await page.waitForTimeout(500);
+        }
+      }
+    } catch (_) {}
+  }
+
+  await dismissPopups();
 
   // Ensure prompt textarea is available
   const promptInput = page.locator('#prompt-textarea, div[contenteditable="true"], textarea[data-id="root"]').first();
@@ -208,21 +233,35 @@ async function generateChatGPTImages() {
     // Format prompt to strictly enforce vertical 9:16 aspect ratio and absence of text
     const fullPrompt = `Crea una imagen fotorrealista con relación de aspecto vertical 9:16 (aspect ratio 9:16, 1080x1920 vertical). Es primordial que NO contenga ningún tipo de texto visible ni letras legibles.\n\nDescripción detallada:\n${item.prompt}`;
 
-    // Dismiss any overlays
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(300);
+    // Dismiss any overlays / image lightbox / promotional beacon modal
+    await dismissPopups();
 
-    // Type prompt into input
-    await promptInput.click();
+    // Find the currently visible composer (avoid hidden ProseMirror nodes after image generation)
+    let activeInput = page.locator('#prompt-textarea:visible, div[contenteditable="true"]:visible, textarea[data-id="root"]:visible').first();
+    if (!(await activeInput.isVisible({ timeout: 5000 }).catch(() => false))) {
+      await page.goto('https://chatgpt.com/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+      await page.waitForTimeout(3000);
+      await dismissPopups();
+      activeInput = page.locator('#prompt-textarea:visible, div[contenteditable="true"]:visible, textarea[data-id="root"]:visible').first();
+    }
+
+    // Type prompt into input (with overlay recovery fallback)
+    try {
+      await activeInput.click({ timeout: 6000 });
+    } catch (_) {
+      await dismissPopups();
+      await activeInput.click({ force: true, timeout: 6000 });
+    }
     await page.waitForTimeout(300);
 
     // Fill the input
     try {
-      await promptInput.fill(fullPrompt);
+      await activeInput.fill(fullPrompt);
     } catch (_) {
       // Contenteditable fallback
       await page.evaluate((text) => {
-        const el = document.querySelector('#prompt-textarea, div[contenteditable="true"]');
+        const els = Array.from(document.querySelectorAll('#prompt-textarea, div[contenteditable="true"]'));
+        const el = els.find(e => e.offsetParent !== null) || els[0];
         if (el) {
           el.innerText = text;
           el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -237,6 +276,7 @@ async function generateChatGPTImages() {
         .map(i => i.src)
         .filter(src => src && (src.includes('oaiusercontent.com') || src.includes('blob:') || src.includes('dalle')));
     });
+    preSubmitUrls.forEach(u => knownUrls.add(u));
 
     // Send the prompt
     console.log('⏳ Enviando prompt a ChatGPT...');
@@ -249,6 +289,7 @@ async function generateChatGPTImages() {
 
     // Wait for generation: either stop button appears and disappears, or assistant finishes responding
     console.log('⏳ Esperando a que culmine la generación de la imagen...');
+    await page.waitForTimeout(8000);
     
     // Wait for stop-button or generation indicator to finish (up to 180s)
     const startTime = Date.now();
@@ -269,12 +310,17 @@ async function generateChatGPTImages() {
 
       const newUrls = currentImages.filter(url => !preSubmitUrls.includes(url) && !knownUrls.has(url));
 
-      if (newUrls.length > 0) {
-        // We found a new image! Wait until stop-button is gone so it is fully rendered
-        if (!isGenerating) {
-          imageFoundUrl = newUrls[newUrls.length - 1];
-          break;
-        }
+      if (newUrls.length > 0 && !isGenerating) {
+        await page.waitForTimeout(2000);
+        const finalImages = await page.evaluate(() => {
+          return Array.from(document.querySelectorAll('img'))
+            .map(i => i.src)
+            .filter(src => src && (src.includes('oaiusercontent.com') || src.includes('blob:') || src.includes('dalle')));
+        });
+        const finalNew = finalImages.filter(url => !preSubmitUrls.includes(url) && !knownUrls.has(url));
+        imageFoundUrl = (finalNew.length > 0 ? finalNew : newUrls)[(finalNew.length > 0 ? finalNew : newUrls).length - 1];
+        finalImages.forEach(u => knownUrls.add(u));
+        break;
       }
 
       // Check for error messages or moderation notices
