@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { adminConfig, PRIVATE_HEADERS, sameOrigin, SESSION_COOKIE, validSession } from '../../lib/admin-session';
 import { clearStoriesCache, normalizeInstagramReelInput, slugify } from '../../lib/stories';
-import { getFromR2, saveToR2 } from '../../lib/r2';
+import { getFromR2, getR2Client, saveToR2 } from '../../lib/r2';
 import storiesCatalogFallback from '../../data/stories_catalog.json';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +53,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     const now = new Date().toISOString();
 
-    // 1. Fetch live catalog from R2 with immediate fallback to precompiled catalog
+    // 1. Fetch live catalog from R2 — NEVER overwrite R2 with stale bundled fallback if R2 read fails
+    const r2Enabled = Boolean(getR2Client());
     let catalog: any[] = [];
     try {
       const r2Data = await getFromR2<any[]>('catalog/stories_catalog.json');
@@ -64,8 +65,19 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       console.warn('[set-reel] Error fetching catalog from R2:', r2Err);
     }
 
-    if (catalog.length === 0 && Array.isArray(storiesCatalogFallback)) {
-      catalog = JSON.parse(JSON.stringify(storiesCatalogFallback));
+    if (catalog.length === 0) {
+      if (r2Enabled) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: 'No se pudo leer el catálogo vivo desde R2. Operación cancelada para proteger los enlaces de las demás crónicas; intenta de nuevo.'
+          }),
+          { status: 503, headers: { ...PRIVATE_HEADERS, 'Content-Type': 'application/json' } }
+        );
+      }
+      if (Array.isArray(storiesCatalogFallback)) {
+        catalog = JSON.parse(JSON.stringify(storiesCatalogFallback));
+      }
     }
 
     // Prepare match identifiers (exact ID first, then exact slug/slugEn/articleSlug, then normalized)

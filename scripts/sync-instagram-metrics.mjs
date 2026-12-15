@@ -1,6 +1,36 @@
 import fs from 'fs';
 import path from 'path';
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+
+async function downloadCatalogFromR2() {
+  const accountId = process.env.CLOUDFLARE_R2_ACCOUNT_ID;
+  const accessKeyId = process.env.CLOUDFLARE_R2_ACCESS_KEY_ID;
+  const secretAccessKey = process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY;
+  const bucket = process.env.CLOUDFLARE_R2_BUCKET || 'nexo-gaming-news-videos';
+
+  if (!accountId || !accessKeyId || !secretAccessKey) return null;
+
+  try {
+    const client = new S3Client({
+      region: 'auto',
+      endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+      credentials: { accessKeyId, secretAccessKey }
+    });
+    const res = await client.send(
+      new GetObjectCommand({
+        Bucket: bucket,
+        Key: 'catalog/stories_catalog.json'
+      })
+    );
+    if (!res.Body) return null;
+    const text = await res.Body.transformToString();
+    const parsed = JSON.parse(text);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch (e) {
+    console.warn(`[R2] Error leyendo catálogo desde R2: ${e.message}`);
+    return null;
+  }
+}
 
 async function uploadCatalogToR2(catalog) {
   const accountId = process.env.CLOUDFLARE_R2_ACCOUNT_ID;
@@ -18,14 +48,16 @@ async function uploadCatalogToR2(catalog) {
     });
 
     const body = JSON.stringify(catalog);
-    await client.send(
-      new PutObjectCommand({
-        Bucket: bucket,
-        Key: 'catalog/stories_catalog.json',
-        Body: body,
-        ContentType: 'application/json'
-      })
-    );
+    for (const key of ['catalog/stories_catalog.json', 'acordes-ocultos/catalog/stories_catalog.json']) {
+      await client.send(
+        new PutObjectCommand({
+          Bucket: bucket,
+          Key: key,
+          Body: body,
+          ContentType: 'application/json'
+        })
+      );
+    }
     return true;
   } catch (e) {
     console.warn(`[R2] No se pudo subir el catálogo a R2: ${e.message}`);
@@ -53,7 +85,7 @@ loadEnv();
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://dsyxiowlipttwjuhoqio.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY || '';
-const COMPOSIO_API_KEY = process.env.COMPOSIO_API_KEY || 'ck_5v-DzhM9d_7hffsVXe9x';
+const COMPOSIO_API_KEY = (process.env.COMPOSIO_API_KEY || '').trim();
 
 const headers = {
   apikey: SUPABASE_KEY,
@@ -65,6 +97,9 @@ const headers = {
  * Calls Composio MCP endpoint directly via HTTP JSON-RPC
  */
 async function callComposio(tools) {
+  if (!COMPOSIO_API_KEY) {
+    throw new Error('Falta la variable de entorno COMPOSIO_API_KEY. Configúrala en tu entorno o en .env (nunca en Git).');
+  }
   const res = await fetch('https://connect.composio.dev/mcp', {
     method: 'POST',
     headers: {
@@ -284,15 +319,53 @@ export async function syncInstagramMetrics() {
     if (p.shortcode) postsByShortcode.set(p.shortcode, p);
   }
 
-  // 1. Fetch stories from local catalog as primary source of truth
+  // 1. Fetch live catalog from Cloudflare R2 FIRST and merge non-destructively with local catalog
+  //    Never overwrite R2 with a stale local copy that lacks Reels linked from the Web Admin panel.
   const catalogPath = path.resolve(process.cwd(), 'web/src/data/stories_catalog.json');
-  let catalog = [];
+  let localCatalog = [];
   if (fs.existsSync(catalogPath)) {
     try {
-      catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+      localCatalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
     } catch (_) {}
   }
-  console.log(`📖 Cargadas ${catalog.length} historias del catálogo local.`);
+
+  const r2Configured = Boolean(
+    process.env.CLOUDFLARE_R2_ACCOUNT_ID &&
+    process.env.CLOUDFLARE_R2_ACCESS_KEY_ID &&
+    process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY
+  );
+  const r2Catalog = r2Configured ? await downloadCatalogFromR2() : null;
+
+  if (r2Configured && (!Array.isArray(r2Catalog) || r2Catalog.length === 0)) {
+    console.error('❌ [Seguridad Catálogo] No se pudo leer el catálogo en vivo desde Cloudflare R2. Abortando para evitar borrar enlaces guardados desde el panel.');
+    process.exit(1);
+  }
+
+  let catalog = Array.isArray(r2Catalog) && r2Catalog.length > 0 ? r2Catalog : localCatalog;
+
+  // Merge any newer local entries not yet present in R2, without ever overwriting live R2 Reel links/visibility
+  if (Array.isArray(r2Catalog) && r2Catalog.length > 0 && Array.isArray(localCatalog)) {
+    let addedFromLocal = 0;
+    for (const localItem of localCatalog) {
+      const existing = catalog.find(c =>
+        (localItem.id && c.id === localItem.id) ||
+        (localItem.slug && c.slug === localItem.slug) ||
+        (localItem.articleSlug && c.articleSlug === localItem.articleSlug)
+      );
+      if (!existing && localItem.slug) {
+        catalog.push(localItem);
+        addedFromLocal++;
+      } else if (existing) {
+        if (!existing.instagramUrl && localItem.instagramUrl) existing.instagramUrl = localItem.instagramUrl;
+        if (!existing.instagramUrlEn && localItem.instagramUrlEn) existing.instagramUrlEn = localItem.instagramUrlEn;
+        if (!existing.igPublishedAt && localItem.igPublishedAt) existing.igPublishedAt = localItem.igPublishedAt;
+        if (!existing.igPublishedAtEn && localItem.igPublishedAtEn) existing.igPublishedAtEn = localItem.igPublishedAtEn;
+      }
+    }
+    console.log(`☁️  Cargadas ${r2Catalog.length} historias en vivo desde Cloudflare R2 (+${addedFromLocal} locales nuevas fusionadas sin pérdida).`);
+  } else {
+    console.log(`📖 Cargadas ${catalog.length} historias del catálogo local.`);
+  }
 
   // 2. Fetch Supabase stories (optional mirror)
   let dbRows = [];

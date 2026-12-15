@@ -142,10 +142,17 @@ export async function updateCatalogWithStory({
     return null;
   }
 
-  // Sincronizar y preservar campos en vivo desde Cloudflare R2 (instagramUrl, views, reach, likes, etc.)
+  // Sincronizar y preservar campos en vivo desde Cloudflare R2 (instagramUrl, instagramUrlEn, views, reach, likes, etc.)
+  const r2Configured = Boolean(
+    process.env.CLOUDFLARE_R2_ACCOUNT_ID &&
+    process.env.CLOUDFLARE_R2_ACCESS_KEY_ID &&
+    process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY
+  );
+  let r2SyncedBeforeWrite = false;
   try {
     const r2Catalog = await downloadFromR2('catalog/stories_catalog.json');
-    if (Array.isArray(r2Catalog)) {
+    if (Array.isArray(r2Catalog) && r2Catalog.length > 0) {
+      r2SyncedBeforeWrite = true;
       let r2Merged = 0;
       for (const r2Item of r2Catalog) {
         const localMatch = catalog.find(c => c.id === r2Item.id || c.slug === r2Item.slug || (c.articleSlug && c.articleSlug === r2Item.articleSlug));
@@ -156,8 +163,11 @@ export async function updateCatalogWithStory({
             r2Merged++;
           }
           if (r2Item.igPublishedAt) localMatch.igPublishedAt = r2Item.igPublishedAt;
+          if (r2Item.instagramUrlEn !== undefined) localMatch.instagramUrlEn = r2Item.instagramUrlEn;
+          if (r2Item.igPublishedAtEn !== undefined) localMatch.igPublishedAtEn = r2Item.igPublishedAtEn;
           if (typeof r2Item.isLatestReel === 'boolean') localMatch.isLatestReel = r2Item.isLatestReel;
           if (typeof r2Item.isHidden === 'boolean') localMatch.isHidden = r2Item.isHidden;
+          if (typeof r2Item.isHiddenEn === 'boolean') localMatch.isHiddenEn = r2Item.isHiddenEn;
           if (r2Item.views && (!localMatch.views || r2Item.views > localMatch.views)) localMatch.views = r2Item.views;
           if (r2Item.reach && (!localMatch.reach || r2Item.reach > localMatch.reach)) localMatch.reach = r2Item.reach;
           if (r2Item.likes && (!localMatch.likes || r2Item.likes > localMatch.likes)) localMatch.likes = r2Item.likes;
@@ -263,12 +273,16 @@ export async function updateCatalogWithStory({
   fs.writeFileSync(catalogPath, JSON.stringify(catalog, null, 2), 'utf8');
   console.log(`💾 Catálogo local guardado: ${catalog.length} historias (${(fs.statSync(catalogPath).size / 1024).toFixed(1)} KB)`);
 
-  // Sync to Cloudflare R2
-  const catalogJsonStr = JSON.stringify(catalog);
-  const r2Ok1 = await uploadToR2('catalog/stories_catalog.json', catalogJsonStr);
-  const r2Ok2 = await uploadToR2('acordes-ocultos/catalog/stories_catalog.json', catalogJsonStr);
-  if (r2Ok1 || r2Ok2) {
-    console.log('☁️  Catálogo sincronizado exitosamente con Cloudflare R2.');
+  // Sync to Cloudflare R2 (ONLY if live R2 catalog was successfully downloaded & merged first)
+  if (r2Configured && !r2SyncedBeforeWrite) {
+    console.warn('⚠️ [Seguridad Catálogo] Se omitió la subida a R2 porque no se pudo leer previamente el catálogo vivo de R2. Así se protegen los enlaces guardados desde el panel.');
+  } else {
+    const catalogJsonStr = JSON.stringify(catalog);
+    const r2Ok1 = await uploadToR2('catalog/stories_catalog.json', catalogJsonStr);
+    const r2Ok2 = await uploadToR2('acordes-ocultos/catalog/stories_catalog.json', catalogJsonStr);
+    if (r2Ok1 || r2Ok2) {
+      console.log('☁️  Catálogo sincronizado exitosamente con Cloudflare R2.');
+    }
   }
 
   return newEntry;

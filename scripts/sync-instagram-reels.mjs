@@ -21,7 +21,7 @@ function loadEnvFile(envPath) {
 loadEnvFile(path.join(rootDir, '.env'));
 loadEnvFile(path.join(rootDir, 'web', '.env'));
 
-const COMPOSIO_API_KEY = process.env.COMPOSIO_API_KEY || 'ck_5v-DzhM9d_7hffsVXe9x';
+const COMPOSIO_API_KEY = (process.env.COMPOSIO_API_KEY || '').trim();
 
 async function downloadCatalogFromR2() {
   const accountId = process.env.CLOUDFLARE_R2_ACCOUNT_ID;
@@ -90,6 +90,9 @@ async function uploadCatalogToR2(catalog) {
 }
 
 async function fetchLiveInstagramReels() {
+  if (!COMPOSIO_API_KEY) {
+    throw new Error('Falta la variable de entorno COMPOSIO_API_KEY. Configúrala en tu entorno o en .env (nunca en Git).');
+  }
   console.log('📡 Conectando en vivo con Instagram API vía Composio...');
   const res = await fetch('https://connect.composio.dev/mcp', {
     method: 'POST',
@@ -147,32 +150,41 @@ async function main() {
   let catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
 
   // 1. Descargar y fusionar el catálogo en vivo desde Cloudflare R2 (preservando ediciones desde Web Admin)
-  try {
-    const r2Catalog = await downloadCatalogFromR2();
-    if (Array.isArray(r2Catalog)) {
-      let r2Merged = 0;
-      for (const r2Item of r2Catalog) {
-        const localMatch = catalog.find(c => c.id === r2Item.id || c.slug === r2Item.slug || (c.articleSlug && c.articleSlug === r2Item.articleSlug));
-        if (localMatch) {
-          if (r2Item.instagramUrl && r2Item.instagramUrl !== localMatch.instagramUrl) {
-            localMatch.instagramUrl = r2Item.instagramUrl;
-            r2Merged++;
-          }
-          if (typeof r2Item.isHidden === 'boolean') localMatch.isHidden = r2Item.isHidden;
-          if (r2Item.views && (!localMatch.views || r2Item.views > localMatch.views)) localMatch.views = r2Item.views;
-          if (r2Item.reach && (!localMatch.reach || r2Item.reach > localMatch.reach)) localMatch.reach = r2Item.reach;
-          if (r2Item.likes && (!localMatch.likes || r2Item.likes > localMatch.likes)) localMatch.likes = r2Item.likes;
-        } else if (r2Item.slug) {
-          catalog.push(r2Item);
+  const r2Catalog = await downloadCatalogFromR2();
+  if (!Array.isArray(r2Catalog) || r2Catalog.length === 0) {
+    console.error('❌ [Seguridad Catálogo] No se pudo leer el catálogo en vivo desde Cloudflare R2. Abortando para evitar sobrescribir enlaces guardados desde el panel.');
+    process.exit(1);
+  }
+  {
+    let r2Merged = 0;
+    for (const r2Item of r2Catalog) {
+      const localMatch = catalog.find(c => c.id === r2Item.id || c.slug === r2Item.slug || (c.articleSlug && c.articleSlug === r2Item.articleSlug));
+      if (localMatch) {
+        if (r2Item.instagramUrl && r2Item.instagramUrl !== localMatch.instagramUrl) {
+          localMatch.instagramUrl = r2Item.instagramUrl;
           r2Merged++;
         }
-      }
-      if (r2Merged > 0) {
-        console.log(`🔗 Fusionadas ${r2Merged} actualizaciones en vivo desde Cloudflare R2 (Web Admin).`);
+        if (r2Item.igPublishedAt && !localMatch.igPublishedAt) localMatch.igPublishedAt = r2Item.igPublishedAt;
+        if (r2Item.instagramUrlEn !== undefined) localMatch.instagramUrlEn = r2Item.instagramUrlEn;
+        if (r2Item.igPublishedAtEn !== undefined) localMatch.igPublishedAtEn = r2Item.igPublishedAtEn;
+        if (typeof r2Item.isHidden === 'boolean') localMatch.isHidden = r2Item.isHidden;
+        if (typeof r2Item.isHiddenEn === 'boolean') localMatch.isHiddenEn = r2Item.isHiddenEn;
+        if (r2Item.coverUrl && !localMatch.coverUrl) localMatch.coverUrl = r2Item.coverUrl;
+        if (r2Item.heroImageUrl && !localMatch.heroImageUrl) localMatch.heroImageUrl = r2Item.heroImageUrl;
+        if (r2Item.articleMarkdown && (!localMatch.articleMarkdown || r2Item.articleMarkdown.length > localMatch.articleMarkdown.length)) {
+          localMatch.articleMarkdown = r2Item.articleMarkdown;
+        }
+        if (r2Item.views && (!localMatch.views || r2Item.views > localMatch.views)) localMatch.views = r2Item.views;
+        if (r2Item.reach && (!localMatch.reach || r2Item.reach > localMatch.reach)) localMatch.reach = r2Item.reach;
+        if (r2Item.likes && (!localMatch.likes || r2Item.likes > localMatch.likes)) localMatch.likes = r2Item.likes;
+      } else if (r2Item.slug) {
+        catalog.push(r2Item);
+        r2Merged++;
       }
     }
-  } catch (err) {
-    console.warn('Aviso fusionando R2:', err.message);
+    if (r2Merged > 0) {
+      console.log(`🔗 Fusionadas ${r2Merged} actualizaciones en vivo desde Cloudflare R2 (Web Admin).`);
+    }
   }
 
   const igItems = await fetchLiveInstagramReels();
