@@ -1,0 +1,18 @@
+{
+  "name": "sophia-reel-publisher",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker + Remote MCP server for Sophia to search chronicles and link @acordesocultos72 Instagram Reels safely in R2.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/sophia-publisher.test.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250401.0",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.10.0"
+  }
+}

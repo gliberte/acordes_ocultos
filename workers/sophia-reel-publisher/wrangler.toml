@@ -1,0 +1,20 @@
+name = "acordes-ocultos-sophia-publisher"
+main = "src/index.ts"
+compatibility_date = "2026-01-15"
+
+[vars]
+PUBLIC_SITE_URL = "https://www.acordesocultos.com"
+R2_PRIMARY_KEY = "catalog/stories_catalog.json"
+R2_MIRROR_KEY = "acordes-ocultos/catalog/stories_catalog.json"
+WEB_CACHE_TTL_SECONDS = "30"
+MAX_CONCURRENCY_RETRIES = "3"
+
+# Binding directo al bucket R2 existente (sin pasar por Vercel ni exponer credenciales S3)
+[[r2_buckets]]
+binding = "CATALOG_BUCKET"
+bucket_name = "nexo-gaming-news-videos"
+
+# Secretos que DEBEN configurarse vía `wrangler secret put` (NUNCA en este archivo ni en Git):
+# - SOPHIA_API_TOKEN      (token dedicado y revocable para Sophia / Composio Custom MCP)
+# - SUPABASE_URL          (opcional: URL del proyecto Supabase para sincronización secundaria)
+# - SUPABASE_SECRET_KEY   (opcional: clave de servicio Supabase, nunca compartida con Sophia)
